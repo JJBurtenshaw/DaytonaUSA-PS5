@@ -8,7 +8,7 @@
 
 Native application development and private standalone installer engineering are complete within their qualified scope. The production application has been extensively tested on actual PlayStation 5 hardware, including its final title metadata, application icon and background artwork.
 
-Final presentation testing has passed. The consolidated presentation checkpoint freeze, documentation, licensing compliance and distribution qualification remain outstanding.
+Final presentation testing and the consolidated presentation checkpoint freeze are complete. Documentation, licensing compliance and distribution qualification remain outstanding.
 
 **Public downloads are not yet available.**
 
@@ -16,19 +16,15 @@ Final presentation testing has passed. The consolidated presentation checkpoint 
 
 - Native PlayStation 5 execution
 - Hardware-accelerated Vulkan rendering
-- Independent software-renderer fallback
 - Original arcade pacing at approximately 57.524 FPS
 - Beginner, Advanced and Expert courses
 - Native stereo audio, including FM and PCM sound
 - DualSense analogue steering, acceleration and braking
-- Sequential gear shifting and four selectable camera views
-- Controller disconnection and reconnection support
 - In-game pause and settings menu
 - Adjustable steering sensitivity
 - Persistent application settings and arcade EEPROM data
 - Free Play support
 - Original 4:3 and enhanced widescreen display modes
-- Native PS5 home screen presentation
 
 ## Enhanced display options
 
@@ -48,7 +44,7 @@ The original 4:3 arcade presentation remains available.
 
 The project has progressed from initial native execution experiments to a fully interactive application running directly on PlayStation 5 hardware.
 
-A native Vulkan renderer has been integrated and qualified while retaining the independent software-rendering implementation. The production application preserves original arcade pacing rather than accelerating gameplay to an arbitrary modern refresh rate.
+A native Vulkan renderer has been integrated and qualified. The production application preserves original arcade pacing rather than accelerating gameplay to an arbitrary modern refresh rate.
 
 ### Performance and memory optimization
 
@@ -93,7 +89,6 @@ The independent WSL installation was performed on the development host; independ
 | Advanced course | Passed |
 | Expert course | Passed |
 | Native audio | Passed |
-| Controller reconnection | Passed |
 | Settings and EEPROM persistence | Passed |
 | Final presentation operator checks | 15/15 passed |
 
@@ -111,7 +106,7 @@ Testing combines measured runtime evidence, reproducible build verification and 
 - [x] Standalone build and installation utility
 - [x] Final title metadata and artwork
 - [x] PS5 presentation testing
-- [ ] Consolidated presentation checkpoint freeze
+- [x] Consolidated presentation checkpoint freeze
 - [ ] Documentation and licensing compliance
 - [ ] Final distribution hardware qualification
 - [ ] v1.0.0 public release
