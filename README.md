@@ -4,11 +4,11 @@
 
 ## Project status
 
-**December 7, 2026 — v1.0.0 release preparation**
+**December 10, 2026 — v1.0.0 technical qualification complete**
 
 Native application development and private standalone installer engineering are complete within their qualified scope. The production application has been extensively tested on actual PlayStation 5 hardware, including its final title metadata, application icon and background artwork.
 
-Final presentation testing and the consolidated presentation checkpoint freeze are complete. Documentation, licensing compliance and distribution qualification remain outstanding.
+The independent physical-PC installation, final startup ROM error handling, strict reference reproduction, live installer recovery, final metadata registration and release documentation are complete within their recorded qualification scope. Public distribution is awaiting final licensing and rights review.
 
 **Public downloads are not yet available.**
 
@@ -24,6 +24,7 @@ Final presentation testing and the consolidated presentation checkpoint freeze a
 - Adjustable steering sensitivity
 - Persistent application settings and arcade EEPROM data
 - Free Play support
+- Missing or invalid ROM archive errors with the complete installation path
 - Original 4:3 and enhanced widescreen display modes
 
 ## Enhanced display options
@@ -77,7 +78,7 @@ A private, self-contained source-based installation system has been developed an
 
 Testing has included fresh online installation, cached repeat installation and installation within a newly provisioned Ubuntu 24.04 WSL2 distribution. Existing identical installations are preserved, while modified or unexpected installation contents are rejected.
 
-The independent WSL installation was performed on the development host; independent physical-machine and final distribution qualification remain outstanding.
+The reference installer was independently reproduced on a second physical PC. The final startup revision was subsequently hardware-tested and reproduced by the strict reference installer on the development host. The portable host provisioning and resume path was qualified live. These are separate component qualifications, not a claim that the final metadata package was rebuilt end-to-end on the second PC.
 
 ### Hardware qualification
 
@@ -107,8 +108,12 @@ Testing combines measured runtime evidence, reproducible build verification and 
 - [x] Final title metadata and artwork
 - [x] PS5 presentation testing
 - [x] Consolidated presentation checkpoint freeze
-- [ ] Documentation and licensing compliance
-- [ ] Final distribution hardware qualification
+- [x] Independent physical-PC installation
+- [x] Startup ROM error handling and strict reproduction
+- [x] Live portable provisioning and resume
+- [x] Final metadata registration and persistence
+- [x] Final release documentation
+- [ ] Final publication licensing and rights clearance
 - [ ] v1.0.0 public release
 
 ## Distribution
@@ -117,7 +122,7 @@ The intended release uses a source-based installer that locally generates the re
 
 This repository currently serves as a development progress page. It does not provide the application executable, game-derived code, ROMs, private build materials or installer.
 
-Public distribution remains blocked pending completion of licensing, permissions, dependency redistribution and corresponding-source compliance requirements, including review of the presentation artwork.
+The source-based distribution remains private pending final publication clearance, including applicable source-license obligations, interactive legal notices and third-party presentation rights. No ROM archives, ROM-derived generated game code or compiled game executable are planned for distribution. Users must supply their own lawfully obtained compatible ROM dumps.
 
 ## Acknowledgements
 
