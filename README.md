@@ -4,11 +4,11 @@
 
 ## Project status
 
-**December 10, 2026 — v1.0.0 technical qualification complete**
+**December 10, 2026 — native PS5 installer development planned**
 
 Native application development and private standalone installer engineering are complete within their qualified scope. The production application has been extensively tested on actual PlayStation 5 hardware, including its final title metadata, application icon and background artwork.
 
-The independent physical-PC installation, final startup ROM error handling, strict reference reproduction, live installer recovery, final metadata registration and release documentation are complete within their recorded qualification scope. Public distribution is awaiting final licensing and rights review.
+The independent physical-PC installation, final startup ROM error handling, strict reference reproduction, live installer recovery, final metadata registration and release documentation are complete within their recorded qualification scope. The public v1.0.0 release has been postponed while we investigate a self-contained installer that generates and builds the game directly on the PS5 using user-supplied ROMs. The PC-based reference build remains qualified; the on-console installer has not yet been implemented or qualified. Final publication review remains applicable.
 
 **Public downloads are not yet available.**
 
@@ -113,12 +113,14 @@ Testing combines measured runtime evidence, reproducible build verification and 
 - [x] Live portable provisioning and resume
 - [x] Final metadata registration and persistence
 - [x] Final release documentation
+- [ ] Native PS5 installer feasibility and implementation
+- [ ] On-console build and installation qualification
 - [ ] Final publication licensing and rights clearance
 - [ ] v1.0.0 public release
 
 ## Distribution
 
-The intended release uses a source-based installer that locally generates the required game-derived code using ROM files supplied by the user.
+The preferred release model is now a native PS5 installer that locally generates the required game-derived code using ROM files supplied by the user, without requiring users to install a PC compiler toolchain. The design is subject to feasibility testing and qualification.
 
 This repository currently serves as a development progress page. It does not provide the application executable, game-derived code, ROMs, private build materials or installer.
 
