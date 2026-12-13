@@ -15,6 +15,29 @@ This is a static recompiler, not an emulator. The game's CPU code is translated 
 
 This project is not affiliated with or endorsed by SEGA. You must own the arcade ROMs you use.
 
+## Features
+
+- **Native PS5 code.** The arcade CPU code is recompiled to C++ and compiled for the PS5. Nothing is emulated at runtime.
+- **5x internal resolution.** The 3D scene is rendered at five times the arcade resolution on the GPU with Vulkan, then scaled to your display.
+- **4K output.** 3840×2160, 2560×1440 or 1920×1080, picking the highest your display supports.
+- **Native arcade frame rate.** The game runs at the original 57.524 frames per second, not sped up to 60.
+- **VRR support** for smooth presentation of the arcade frame rate on variable-refresh displays.
+- **Widescreen**, with the original 4:3 presentation still available.
+- All three courses: Beginner, Advanced and Expert.
+- Native stereo audio, including the FM and PCM sound.
+- DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity.
+- In-game pause and settings menu.
+- Settings and arcade EEPROM data are saved between sessions.
+- Free Play.
+
+### Display settings
+
+| Setting | Default |
+| --- | --- |
+| Widescreen (3D) | On |
+| Wide background (2D) | On |
+| Stretch to fill screen | Off |
+
 ## What you need
 
 - A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40).
