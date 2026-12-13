@@ -1,0 +1,67 @@
+#pragma once
+#include <algorithm>
+#include <array>
+#include <cstdint>
+#include <cstdio>
+#include <cerrno>
+#include <string>
+namespace daytona_polish {
+struct Settings {
+ unsigned sensitivity=100, display=0, volume=100, muted=0, scale=5, output=0, linear=0;
+ bool widescreen_3d=true, wide_background_2d=true, stretch_to_fill=false;
+ bool operator==(const Settings&) const = default;
+};
+inline bool valid(const Settings& s){return s.sensitivity>=50&&s.sensitivity<=150&&s.display==0&&s.volume<=100&&s.muted<=1&&s.scale>=1&&s.scale<=5&&s.output<=3&&s.linear<=1;}
+using Bytes=std::array<uint8_t,16>;
+inline uint32_t crc(const uint8_t* p,size_t n){uint32_t c=0xffffffffu;for(size_t i=0;i<n;++i){c^=p[i];for(int j=0;j<8;++j)c=(c>>1)^((c&1)?0xedb88320u:0u);}return ~c;}
+// v4 packs scale (bits 0..2), output (3..4), and presentation filter (5) in byte 6. Bits 6..7 reserved.
+inline bool encode(const Settings& s,Bytes& out){if(!valid(s))return false;Bytes b={'D','6','P','S',4,uint8_t(s.sensitivity),uint8_t(s.scale|(s.output<<3)|(s.linear<<5)),uint8_t(s.volume),uint8_t(s.muted),uint8_t(s.widescreen_3d),uint8_t(s.wide_background_2d),uint8_t(s.stretch_to_fill)};auto c=crc(b.data(),12);for(unsigned i=0;i<4;++i)b[12+i]=uint8_t(c>>(8*i));out=b;return true;}
+inline bool decode(const uint8_t* b,size_t n,Settings& out){
+ if(!b||(n!=13&&n!=16)||b[0]!='D'||b[1]!='6'||b[2]!='P'||b[3]!='S')return false;
+ const bool legacy=n==13&&b[4]==1; const bool v3=n==16&&b[4]==3; const bool v4=n==16&&b[4]==4; if(!legacy&&!v3&&!v4&&(n!=16||b[4]!=2))return false;
+ const size_t payload=n-4;uint32_t c=0;for(unsigned i=0;i<4;++i)c|=uint32_t(b[payload+i])<<(8*i);
+ if(c!=crc(b,payload)||(v4?((b[6]&192u)||(b[6]&7u)<1||(b[6]&7u)>5):v3?(b[6]<1||b[6]>5):b[6]>(legacy?2:0))||b[8]>1)return false;
+ Settings s{};s.sensitivity=b[5];s.volume=b[7];s.muted=b[8];if(v3)s.scale=b[6];if(v4){s.scale=b[6]&7u;s.output=(b[6]>>3)&3u;s.linear=(b[6]>>5)&1u;}
+ if(!legacy){if(b[9]>1||b[10]>1||b[11]>1)return false;s.widescreen_3d=b[9]!=0;s.wide_background_2d=b[10]!=0;s.stretch_to_fill=b[11]!=0;}
+ if(!valid(s))return false;out=s;return true;
+}
+// Derived policy. In 4:3 mode the 2D option is retained but has no extra canvas to fill.
+inline unsigned logical_width(const Settings& s){return s.widescreen_3d?662u:496u;}
+inline bool effective_wide_background(const Settings& s){return s.widescreen_3d&&s.wide_background_2d;}
+inline unsigned presentation_mode(const Settings& s){return s.stretch_to_fill||s.widescreen_3d?2u:0u;}
+inline unsigned next_output(unsigned current,int delta,unsigned mask){
+ mask|=1u; if(current>3 || !(mask&(1u<<current)))return 0;
+ for(int i=int(current)+delta;i>=0&&i<=3;i+=delta)if(mask&(1u<<i))return unsigned(i);
+ return current;
+}
+inline const char* output_name(unsigned output){switch(output){case 1:return "1080P";case 2:return "1440P";case 3:return "2160P";default:return "AUTO";}}
+enum class Load { missing, invalid, io_error, ok };
+inline Load load(const std::string& path,Settings& out){errno=0;auto* f=std::fopen(path.c_str(),"rb");if(!f)return errno==ENOENT?Load::missing:Load::io_error;Bytes b{};auto n=std::fread(b.data(),1,b.size(),f);int extra=std::fgetc(f);bool err=std::ferror(f);int close=std::fclose(f);if(err||close)return Load::io_error;if(extra!=EOF||!decode(b.data(),n,out))return Load::invalid;return Load::ok;}
+// Single application-thread writer, same-directory replacement; no power-loss durability claim.
+inline bool save(const std::string& path,const Settings& s){Bytes b{};if(!encode(s,b))return false;auto tmp=path+".tmp";auto* f=std::fopen(tmp.c_str(),"wb");if(!f)return false;auto n=std::fwrite(b.data(),1,b.size(),f);int flush=std::fflush(f),close=std::fclose(f);Settings check{};if(n!=b.size()||flush||close||load(tmp,check)!=Load::ok||check!=s){std::remove(tmp.c_str());return false;}if(std::rename(tmp.c_str(),path.c_str())){std::remove(tmp.c_str());return false;}return load(path,check)==Load::ok&&check==s;}
+enum class Key { none, up, down, left, right, accept, cancel };
+enum class Page { closed, pause, settings, exit_confirm, reset_confirm, credits };
+enum class Action { none, resume, exit, changed };
+class Menu {
+ Page page_=Page::closed; unsigned row_=0, output_mask_=1, active_output_=0; bool linear_available_=false;
+public:
+ Page page()const{return page_;} unsigned row()const{return row_;}
+ void set_display_caps(unsigned mask,unsigned active,bool linear){output_mask_=(mask&15u)|1u;active_output_=active;linear_available_=linear;}
+ unsigned output_mask()const{return output_mask_;} unsigned active_output()const{return active_output_;} bool linear_available()const{return linear_available_;}
+ void enter(){if(page_==Page::closed){page_=Page::pause;row_=0;}}
+ Action key(Key k,Settings& s){
+  if(page_==Page::closed)return Action::none;
+  if(page_==Page::exit_confirm){if(k==Key::cancel){page_=Page::pause;row_=3;}else if(k==Key::accept){page_=Page::closed;return Action::exit;}return Action::none;}
+  if(page_==Page::reset_confirm){if(k==Key::cancel){page_=Page::settings;row_=9;}else if(k==Key::accept){page_=Page::settings;row_=9;auto old=s;s=Settings{};return old==s?Action::none:Action::changed;}return Action::none;}
+  if(page_==Page::credits){if(k==Key::cancel||k==Key::accept){page_=Page::pause;row_=2;}return Action::none;}
+  if(page_==Page::pause){if(k==Key::cancel||(k==Key::accept&&row_==0)){page_=Page::closed;return Action::resume;}if(k==Key::up)row_=(row_+3)%4;if(k==Key::down)row_=(row_+1)%4;if(k==Key::accept&&row_==1){page_=Page::settings;row_=0;}else if(k==Key::accept&&row_==2)page_=Page::credits;else if(k==Key::accept&&row_==3)page_=Page::exit_confirm;return Action::none;}
+  if(k==Key::cancel||(k==Key::accept&&row_==10)){page_=Page::pause;row_=1;return Action::none;}if(k==Key::up)row_=(row_+10)%11;if(k==Key::down)row_=(row_+1)%11;if(k!=Key::left&&k!=Key::right&&k!=Key::accept)return Action::none;
+  auto old=s;int d=k==Key::left?-1:1;
+  auto toggle=[&](bool v){return k==Key::accept?!v:k==Key::right;};
+  switch(row_){case 0:s.sensitivity=unsigned(std::clamp(int(s.sensitivity)+d*10,50,150));break;
+  case 1:s.widescreen_3d=toggle(s.widescreen_3d);break;case 2:s.wide_background_2d=toggle(s.wide_background_2d);break;case 3:s.stretch_to_fill=toggle(s.stretch_to_fill);break;
+  case 4:s.volume=unsigned(std::clamp(int(s.volume)+d*10,0,100));break;case 5:s.muted=toggle(s.muted!=0);break;
+  case 6:s.scale=unsigned(std::clamp(int(s.scale)+d,1,5));break;case 7:s.output=next_output(s.output,d,output_mask_);break;case 8:s.linear=linear_available_?unsigned(std::clamp(int(s.linear)+d,0,1)):0;break;case 9:if(k==Key::accept)page_=Page::reset_confirm;break;default:break;}return old==s?Action::none:Action::changed;
+ }
+};
+}

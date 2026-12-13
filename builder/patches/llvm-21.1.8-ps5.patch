@@ -1,0 +1,27 @@
+--- a/llvm/include/llvm/Support/TrailingObjects.h
++++ b/llvm/include/llvm/Support/TrailingObjects.h
+@@ -189,6 +189,11 @@
+ template <int Align, typename BaseTy, typename TopTrailingObj, typename PrevTy>
+ class alignas(Align) TrailingObjectsImpl<Align, BaseTy, TopTrailingObj, PrevTy>
+     : public TrailingObjectsBase {
++  // PS5: the PS4/PS5 ABI ignores the alignment of an empty base class, which
++  // would leave the derived class under-aligned. A zero-length member makes
++  // the base non-empty without changing its size or any layout elsewhere.
++  char PS5AlignPad[0];
++
+ protected:
+   // This is a dummy method, only here so the "using" doesn't fail --
+   // it will never be called, because this function recurses backwards
+--- a/llvm/include/llvm/ADT/SmallVector.h
++++ b/llvm/include/llvm/ADT/SmallVector.h
+@@ -1115,7 +1115,9 @@
+ /// We need the storage to be properly aligned even for small-size of 0 so that
+ /// the pointer math in \a SmallVectorTemplateCommon::getFirstEl() is
+ /// well-defined.
+-template <typename T> struct alignas(T) SmallVectorStorage<T, 0> {};
++template <typename T> struct alignas(T) SmallVectorStorage<T, 0> {
++  char PS5AlignPad[0]; // PS5: see TrailingObjects.h
++};
+ 
+ /// Forward declaration of SmallVector so that
+ /// calculateSmallVectorDefaultInlinedElements can reference

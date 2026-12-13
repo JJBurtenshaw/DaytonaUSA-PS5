@@ -1,0 +1,338 @@
+{
+  "extracted_trees": {
+    "pacbrew": {
+      "entries": 5485,
+      "path": ".deps/pacbrew/v0.40.2",
+      "sha256": "e8fd4b249a2555d3af1901d1cca7fdaebd79cfd87e0ee9dcf9b10dfe84fe8287"
+    },
+    "sdk": {
+      "entries": 3152,
+      "path": ".deps/native/ps5-payload-sdk",
+      "sha256": "7c649723aa72bf39b37a247394c464a8fc82d7a54719b1ef25c8c4892e84700f"
+    },
+    "zlib": {
+      "entries": 13,
+      "path": ".deps/native/zlib/root",
+      "sha256": "34e0e7ccc1f345751315307ca6d516b1f32653d9f3bc73bea275b447806a56ad"
+    }
+  },
+  "files": [
+    {
+      "name": "sdk",
+      "path": ".deps/native/ps5-payload-sdk.zip",
+      "policy": "cache",
+      "sha256": "8cfbc7cd5811e719eb4f0c47eea668d3dc7b40bc8ab11c4a5031d40c23ec02da",
+      "url": "https://github.com/ps5-payload-dev/sdk/releases/download/v0.42/ps5-payload-sdk.zip",
+      "version": "v0.42"
+    },
+    {
+      "name": "zlib",
+      "path": ".deps/native/zlib/zlib-1.3.2.tar.gz",
+      "policy": "cache",
+      "sha256": "bb329a0a2cd0274d05519d61c667c062e06990d72e125ee2dfa8de64f0119d16",
+      "url": "https://zlib.net/fossils/zlib-1.3.2.tar.gz",
+      "version": "1.3.2"
+    },
+    {
+      "name": "pacbrew",
+      "path": ".deps/pacbrew/ps5-payload-dev-v0.40.2.tar.gz",
+      "policy": "cache",
+      "sha256": "a85f65de418a8e6a898c6c3e3c870d50fff7618a200e4dd59ea9692af6ecec4d",
+      "url": "https://github.com/ps5-payload-dev/pacbrew-repo/releases/download/v0.40.2/ps5-payload-dev.tar.gz",
+      "version": "v0.40.2"
+    },
+    {
+      "name": "local-libs/libSDL2.a",
+      "path": "local-libs/libSDL2.a",
+      "policy": "required",
+      "sha256": "c07c9680a4ce52db2cf0149d50b72b1b65d875a98ef88b9fd1d391fa0f206475",
+      "url": null,
+      "version": null
+    },
+    {
+      "name": "runtime/libc.prx",
+      "path": "runtime/libc.prx",
+      "policy": "required",
+      "sha256": "e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036",
+      "url": null,
+      "version": null
+    },
+    {
+      "name": "GoogleTest",
+      "path": ".deps/test/googletest/googletest-1.17.0.tar.gz",
+      "policy": "optional-cache",
+      "sha256": "65fab701d9829d38cb77c14acdc431d2108bfdbf8979e40eb8ae567edf10b27c",
+      "url": "https://github.com/google/googletest/archive/refs/tags/v1.17.0.tar.gz",
+      "version": "1.17.0"
+    },
+    {
+      "path": "third-party/sdl2/LICENSE.txt",
+      "policy": "required",
+      "sha256": "97f35b302b361680ec1e891e95d2d52097bb95abff361434916d99dc1305f127"
+    },
+    {
+      "path": "third-party/sdl2/build-requirements.txt",
+      "policy": "required",
+      "sha256": "817aa5cbcd1dd68045b0b16fb51ec48dd1ab9f30a28aab0ded2314311ab88bd0"
+    },
+    {
+      "path": "third-party/sdl2/cannonball-ps5.patch",
+      "policy": "required",
+      "sha256": "f2b20dba49ed8fa691be47362f4e91bee38c201c92ceb440929d1c19eb0b996a"
+    },
+    {
+      "path": "third-party/sdl2/cmake-options.txt",
+      "policy": "required",
+      "sha256": "7e6e6a127eb2480a05c698778c174e444440de9875affa024289e30c8f9f8904"
+    },
+    {
+      "path": "third-party/sdl2/iconv-SHA256SUMS.txt",
+      "policy": "required",
+      "sha256": "e93eeb5a87bde2e9e9c086ea93734a110915b01c667aff339c5c495a891f5b83"
+    },
+    {
+      "path": "third-party/sdl2/reference-SDL_config.h",
+      "policy": "required",
+      "sha256": "2d72a1d1a27b29349376a91b847cfe7ee0d740e9b50fab2d7e6c55730110753d"
+    },
+    {
+      "path": "third-party/sdl2/reference-SDL_revision.h",
+      "policy": "required",
+      "sha256": "391f923d291b3f5b25cb06e7f3100bcb8b9ccf704aba35c8e9104f299be02843"
+    },
+    {
+      "path": "third-party/sdl2/upstream-commit.txt",
+      "policy": "required",
+      "sha256": "d7e55c7caa143d8f25df478147c094c982b038845481a10980a1ccdaa1d0ce77"
+    },
+    {
+      "path": "third-party/sdl2/upstream-url.txt",
+      "policy": "required",
+      "sha256": "56aabbf7b997e55fd081025602b9ee3a56ec4f887457610fb101ff0c780fb2d1"
+    },
+    {
+      "path": "tools/rebuild-libc.sh",
+      "policy": "required",
+      "sha256": "9798516e1f56b82b909930e5ac0d9220805816d86de1a24d0a2f0decc396dc20"
+    },
+    {
+      "path": "tools/setup-native-dependencies.sh",
+      "policy": "required",
+      "sha256": "c3c50817c0a6b6e108a255fcb1d6381e20bb32eb60ee4c9ffb298d0b5ad8ac07"
+    },
+    {
+      "path": "tools/setup-pacbrew-dependencies.sh",
+      "policy": "required",
+      "sha256": "af54820b1448e6bcd913214c7ad4c08e83ab011b40391a4289ae8ea9f8de7bb5"
+    },
+    {
+      "path": "tools/setup-packaging-dependencies.sh",
+      "policy": "required",
+      "sha256": "5e42571dccea33f8361668d874567775a838c8c42f6122871b49f1274dd0a77d"
+    },
+    {
+      "path": "tools/setup-test-dependencies.sh",
+      "policy": "required",
+      "sha256": "b9b7c5e7b9690ef4ddc3ed14592865f61edd902a0c4e0e10fb61a515d8bf1528"
+    },
+    {
+      "path": ".deps/pacbrew/v0.40.2/sysroot/user/homebrew/include/iconv.h",
+      "policy": "cache",
+      "sha256": "e91292216b94f7c6f249414260e827f11c051ed148a57ee3d6dac77bc5116c18"
+    },
+    {
+      "path": ".deps/pacbrew/v0.40.2/sysroot/user/homebrew/lib/libiconv.a",
+      "policy": "cache",
+      "sha256": "4d32ede7bc29e5087b4bd22ee1728f040b5d14e45a220d77ddbdc6f04b8e0f14"
+    },
+    {
+      "path": "tools/llvm18.sh",
+      "policy": "required",
+      "sha256": "376fdac07e6fa7855d4dd0e7d248be15fe412d402384df36f8c263ee1e24c4b4"
+    },
+    {
+      "path": "tools/rebuild-sdl2.sh",
+      "policy": "required",
+      "sha256": "f443e943d00cb3e189e912b663223a0c2f621a14a48c8044315f0ce69da16789"
+    },
+    {
+      "path": "tools/verify_dependencies_tree.py",
+      "policy": "required",
+      "sha256": "18b105c056997459779df2411fab062213057e57e2c27d2aaa30dc734710b874"
+    },
+    {
+      "path": "tools/verify-dependencies.py",
+      "policy": "required",
+      "sha256": "c0f73875c0a49d153fe2797ac817eb8b187cb8aa33afdc6d0e9d2c57b1cf989f"
+    }
+  ],
+  "host_tools": {
+    "c++": {
+      "exit": 0,
+      "path": "/usr/bin/c++",
+      "version": [
+        "c++ (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "Copyright (C) 2023 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO",
+        "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      ]
+    },
+    "cc": {
+      "exit": 0,
+      "path": "/usr/bin/cc",
+      "version": [
+        "cc (Ubuntu 13.3.0-6ubuntu2~24.04.1) 13.3.0",
+        "Copyright (C) 2023 Free Software Foundation, Inc.",
+        "This is free software; see the source for copying conditions.  There is NO",
+        "warranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+      ]
+    },
+    "clang++-18": {
+      "exit": 0,
+      "path": "/usr/bin/clang++-18",
+      "version": [
+        "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "Target: x86_64-pc-linux-gnu",
+        "Thread model: posix",
+        "InstalledDir: /usr/bin"
+      ]
+    },
+    "clang-18": {
+      "exit": 0,
+      "path": "/usr/bin/clang-18",
+      "version": [
+        "Ubuntu clang version 18.1.3 (1ubuntu1)",
+        "Target: x86_64-pc-linux-gnu",
+        "Thread model: posix",
+        "InstalledDir: /usr/bin"
+      ]
+    },
+    "cmake": {
+      "exit": 0,
+      "path": "/usr/bin/cmake",
+      "version": [
+        "cmake version 3.28.3",
+        "",
+        "CMake suite maintained and supported by Kitware (kitware.com/cmake)."
+      ]
+    },
+    "git": {
+      "exit": 0,
+      "path": "/usr/bin/git",
+      "version": [
+        "git version 2.43.0"
+      ]
+    },
+    "ld.lld-18": {
+      "exit": 0,
+      "path": "/usr/bin/ld.lld-18",
+      "version": [
+        "Ubuntu LLD 18.1.3 (compatible with GNU linkers)"
+      ]
+    },
+    "llvm-ar-18": {
+      "exit": 0,
+      "path": "/usr/bin/llvm-ar-18",
+      "version": [
+        "Ubuntu LLVM version 18.1.3",
+        "  Optimized build."
+      ]
+    },
+    "llvm-ranlib-18": {
+      "exit": 0,
+      "path": "/usr/bin/llvm-ranlib-18",
+      "version": [
+        "Ubuntu LLVM version 18.1.3",
+        "  Optimized build."
+      ]
+    },
+    "make": {
+      "exit": 0,
+      "path": "/usr/bin/make",
+      "version": [
+        "GNU Make 4.3",
+        "Built for x86_64-pc-linux-gnu",
+        "Copyright (C) 1988-2020 Free Software Foundation, Inc.",
+        "License GPLv3+: GNU GPL version 3 or later <http://gnu.org/licenses/gpl.html>"
+      ]
+    },
+    "ninja": {
+      "exit": 0,
+      "path": "/usr/bin/ninja",
+      "version": [
+        "1.11.1"
+      ]
+    },
+    "pkg-config": {
+      "exit": 0,
+      "path": "/usr/bin/pkg-config",
+      "version": [
+        "1.8.1"
+      ]
+    },
+    "python3": {
+      "exit": 0,
+      "path": "/usr/bin/python3",
+      "version": [
+        "Python 3.12.3"
+      ]
+    },
+    "tar": {
+      "exit": 0,
+      "path": "/usr/bin/tar",
+      "version": [
+        "tar (GNU tar) 1.35",
+        "Copyright (C) 2023 Free Software Foundation, Inc.",
+        "License GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.",
+        "This is free software: you are free to change and redistribute it."
+      ]
+    },
+    "unzip": {
+      "exit": 0,
+      "path": "/usr/bin/unzip",
+      "version": [
+        "UnZip 6.00 of 20 April 2009, by Debian. Original by Info-ZIP.",
+        "",
+        "Latest sources and executables are at ftp://ftp.info-zip.org/pub/infozip/ ;",
+        "see ftp://ftp.info-zip.org/pub/infozip/UnZip.html for other sites."
+      ]
+    },
+    "wget": {
+      "exit": 0,
+      "path": "/usr/bin/wget",
+      "version": [
+        "GNU Wget 1.21.4 built on linux-gnu.",
+        "",
+        "-cares +digest -gpgme +https +ipv6 +iri +large-file -metalink +nls ",
+        "+ntlm +opie +psl +ssl/openssl "
+      ]
+    }
+  },
+  "optional_packaging": [
+    {
+      "commit": "b5307a60d5b4e3a68ba680e0e33cfadf05017c77",
+      "name": "UFS2Tool"
+    },
+    {
+      "commit": "6cb8313dfe0c988ac52617794553f343243d3a56",
+      "name": "MkPFS"
+    }
+  ],
+  "profile": "native-sdl2-folder",
+  "qualification": "S06 hardware-qualified application; S07-R3E and R4B exact same-host SDL2, runtime and executable reproduction; R4C cold-start wrapper and pristine SDK reconciliation. Cross-host reproduction not established.",
+  "qualified_toolchain": {
+    "clang_identification": "Ubuntu clang version 18.1.3 (1ubuntu1)",
+    "cmake_for_sdl2": "3.28.3",
+    "llvm": "18.1.3",
+    "target": "x86_64-sie-ps5"
+  },
+  "schema": 1,
+  "sdl2": {
+    "archive_sha256": "c07c9680a4ce52db2cf0149d50b72b1b65d875a98ef88b9fd1d391fa0f206475",
+    "commit": "ee4c47dc0d617b3bc8f35108f9956baf228a1322",
+    "historical_macro_prefix": "/home/user/cannonball-release-research/clean-build-20261123-221452/.deps/cannonball-sdl2",
+    "source_rebuild": "byte-identical same-host S07-R3E",
+    "url": "https://github.com/ps5-payload-dev/SDL.git",
+    "version": "2.30.12"
+  }
+}
