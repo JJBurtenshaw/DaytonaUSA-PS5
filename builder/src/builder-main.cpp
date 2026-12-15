@@ -214,7 +214,7 @@ static int assemble_title(){
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json",nullptr,"b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164"},
+    {"sce_sys/param.json",nullptr,"765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
     {"sce_sys/pic0.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   auto source=[&](const std::string& rel)->std::string{
@@ -294,7 +294,7 @@ static int install_in_place(){
   const Pin fixed[]={
     {"sce_module/libc.prx","e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"},  // signed shim: what the builder itself runs with
     {"sce_sys/icon0.png","662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json","b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164"},
+    {"sce_sys/param.json","765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
     {"sce_sys/pic0.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   for(auto& p:fixed){ std::string h=file_sha256((T+"/"+p.rel).c_str()); if(h!=p.sha){logf("SWAP_TITLE_FILE_BAD %s %s\n",p.rel,h.c_str()); return 41;} }
@@ -376,7 +376,7 @@ static int verify_installed(){
   const Pin pins[]={
     {"eboot.bin",PIN_EBOOT},{"sce_module/libc.prx",PIN_LIBC_GAME},{"roms/daytona93.zip",PIN_ROM},
     {"sce_sys/icon0.png","662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json","b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164"},
+    {"sce_sys/param.json","765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
     {"sce_sys/pic0.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   int bad=0;

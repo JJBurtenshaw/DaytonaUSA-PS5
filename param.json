@@ -1,12 +1,16 @@
 {
+  "addcont": "",
   "ageLevel": {
     "default": 0
   },
   "applicationCategoryType": 0,
   "applicationDrmType": "free",
-  "attribute": 0,
-  "attribute2": 0,
-  "attribute3": 0,
+  "asa": "",
+  "attribute": 570425344,
+  "attribute2": 4,
+  "attribute3": 171966544,
+  "attribute4": 2,
+  "attributePub": 4,
   "conceptId": "98638",
   "contentBadgeType": 1,
   "contentId": "UP9000-PPSA98638_00-DAYTONAUSAPS5000",
@@ -19,6 +23,10 @@
       }
     ]
   },
+  "kernel": {
+    "appSizeInGib": 320,
+    "flexibleMemorySize": 312475648
+  },
   "localizedParameters": {
     "defaultLanguage": "en-US",
     "en-US": {
@@ -26,13 +34,23 @@
     }
   },
   "masterVersion": "01.00",
+  "originContentVersion": "01.000.000",
+  "playgo": {
+    "supportedApplicationOperationModes": 6
+  },
+  "psml": {
+    "mfsrVersion": "13.60"
+  },
   "pubtools": {
+    "attributeN": 3072,
     "creationDate": "2026-08-22 00:00:00",
     "loudnessSnd0": "-28.00",
+    "submission": true,
     "toolVersion": "2.00"
   },
   "requiredSystemSoftwareVersion": "0x0000000000000000",
   "sdkVersion": "0x0000000000000000",
+  "targetContentVersion": "01.000.000",
   "titleId": "PPSA98638",
   "versionFileUri": ""
 }
