@@ -245,7 +245,7 @@ static int assemble_title(){
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json",nullptr,"765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
+    {"sce_sys/param.json",nullptr,"84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530"},
     {"sce_sys/pic0.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   auto source=[&](const std::string& rel)->std::string{
@@ -287,7 +287,7 @@ static const char* PIN_ZEROED_ELF="713091cb2c4576f1a45f5f7972a8ede0258121facbe99
 static const char* PIN_EBOOT="7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
 static const char* PIN_LIBC_GAME="8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88";  // signed; decrypts to the reference 7e82ce9a
 static const char* PIN_PARAM_BUILDER="b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164";  // 1.0's param.json: what the builder runs with
-static const char* PIN_PARAM_GAME="765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961";     // the game's, with the 4.50 sound fix
+static const char* PIN_PARAM_GAME="84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530";     // the game's, with the 4.50 sound fix
 static const char* PIN_ROM="a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82";
 // The converted eboot ends with a module-version table (after the "eboot.elf" PATH record).
 // Current loaders reject the game when it is present, so zero it before signing, as the

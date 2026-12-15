@@ -8,9 +8,9 @@
 
 ### Fixed
 
-- **Sound broken on firmware 4.50** ([#3](https://github.com/JJBurtenshaw/DaytonaUSA-PS5/issues/3)). `sce_sys/param.json` now carries the attribute, kernel and publishing fields from a working 4.x backport. Fix found and tested on a launch PS5 on 4.50 by [marco79cgn](https://github.com/marco79cgn). The title ID, content ID and creation date are unchanged.
+- **Sound broken on firmware 4.50** ([#3](https://github.com/JJBurtenshaw/DaytonaUSA-PS5/issues/3)). The game's `sce_sys/param.json` sets `attribute3` to `171966544` (0x0A400050). Everything else is as in 1.0. Fix found and narrowed down to this one value on a launch PS5 on 4.50 by [marco79cgn](https://github.com/marco79cgn). (Betas 1 and 2 shipped the whole backport file, with a 298 MiB memory budget and other fields the fix doesn't need.)
 
-  If you already installed 1.0, you can apply the fix without rebuilding: copy the new `sce_sys/param.json` over `/data/homebrew/PPSA98638/sce_sys/param.json` and start the game again.
+  If you already installed 1.0, you can apply the fix without rebuilding: set `"attribute3": 171966544` in `/data/homebrew/PPSA98638/sce_sys/param.json`, or copy the new file over it, and start the game again.
 
 ### Changed
 
@@ -22,7 +22,7 @@
 - **The builder lists missing or wrong ROMs.** If any required ROM isn't found, the screen shows "Some ROMs are missing or wrong" with each one's name and the CRC32 it needs, and flags files that have the right name but the wrong CRC or size. The same list is written to the build log.
 - The preparer's ROM manifest (`ps5-runtime/preparer/rom-manifest.hpp`) is now in the repository, with the script that generates it from the reference zip. It holds names, sizes and hashes only.
 - The game `eboot.bin` changes with the new frontend (`kit/frontend/auxiliary-objects/main.o`). Its pins in the builder move to `7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c` (signed), `55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19` (converted) and `713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5` (version table zeroed). The release needs the rebuilt `main.o` in the installer's kit.
-- The builder's pinned SHA-256 for `sce_sys/param.json` is now `765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961`.
+- The game's `sce_sys/param.json` is pinned as `84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530`. The builder itself runs with 1.0's (`b93916e6…`).
 
 ## 1.0
 
