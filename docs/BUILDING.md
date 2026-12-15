@@ -75,6 +75,28 @@ The kit's objects come from `ps5-runtime/`:
 
 Dependencies are fetched by `ps5-runtime/runtime/tools/setup-native-dependencies.sh` at the versions pinned in `dependencies.lock.json`.
 
+### Frontend (`kit/frontend/auxiliary-objects/main.o`)
+
+The game's frontend (pause menu, settings, audio mix) is `ps5-runtime/snapshots/D06E4/frontend/demo/main.cpp`. It is built with Ubuntu's clang 18.1.3 against ps5-payload-sdk v0.42 and SDL2 from pacbrew v0.40.2 (both pinned in `ps5-runtime/runtime/dependencies.lock.json`). With these flags the 1.0 `main.o` rebuilds byte for byte:
+
+```
+S=ps5-runtime/snapshots
+clang++-18 -target x86_64-sie-ps5 -fvisibility-nodllstorageclass=default -isysroot $SDK \
+  -isystem $SDK/target/include/c++/v1 -isystem $SDK/target/include \
+  -fno-stack-protector -fno-plt -femulated-tls \
+  -I$S/D06E4/frontend/demo -I$S/D06E4/frontend -I$S/D06E4/frontend/platform -I$S/D05G4G4 \
+  -I$S/D06E3/snapshot/source/src -isystem $S/D06E3/snapshot/source/extern/ymfm/src \
+  -I$S/D06E3/snapshot/source/extern/softfloat/source/include -isystem $S/D06E3/snapshot/source/extern/lzma/C \
+  -I$PACBREW/opt/ps5-payload-sdk/target/user/homebrew/include/SDL2 \
+  -std=c++20 -fexceptions -fcxx-exceptions -O3 \
+  -fno-fast-math -ffp-contract=off -fdenormal-fp-math=ieee,ieee \
+  -DM2_AUDIO_BUFFER_REUSE=1 -DM2_CALLBACK_SLOT_REUSE=1 -DM2_RASTER_ORDER_REUSE=1 -DM2_RASTER_SHADE_CACHE=1 \
+  -DLITTLEENDIAN=1 -DSOFTFLOAT_FAST_INT64 -DTHREAD_LOCAL=__thread \
+  -c $S/D06E4/frontend/demo/main.cpp -o main.o
+```
+
+A change to the frontend changes the game's `eboot.bin`, so its pins in `builder/src/builder-main.cpp` (and the table below) must move with it. They can be worked out off the console: link the kit with the builder's `link.rsp` using stock LLD 21.1.8 and a set of console-compiled `out/*.o`, run `ps5-native-tool link` with `native-convert.args`, zero the version table after the `eboot.elf` PATH record, then `ps5-native-tool self --sign` with `native-sign.args`. Done with the 1.0 kit, this gives exactly the 1.0 pins.
+
 ## 5. libc.prx
 
 `sce_module/libc.prx` is built by `third_party/ps5-native-tool/libc_builder.cpp`. For the release, its SDK version table is zeroed and the module is then signed:
@@ -85,13 +107,15 @@ ps5-native-tool self --sign --in libc-zeroed.prx --out libc.prx
 
 The builder applies the same step to the game's `eboot.elf` on the console.
 
-## Expected hashes (release 1.0)
+## Expected hashes (next release)
 
 The builder checks these on the console and refuses to install on a mismatch:
 
 | File | SHA-256 |
 | --- | --- |
-| Game `eboot.bin` (built on the PS5) | `9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98` |
+| Game `eboot.elf` after convert | `55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19` |
+| Game `eboot.elf` after zeroing the version table | `713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5` |
+| Game `eboot.bin` (built on the PS5) | `7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c` |
 | Game `sce_module/libc.prx` | `8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88` |
 
 ## Permissions
