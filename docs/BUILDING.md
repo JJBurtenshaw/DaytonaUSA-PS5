@@ -2,7 +2,19 @@
 
 The installer is one PS5 app (`PPSA98638`). It contains the **builder** (`eboot.bin`), a prebuilt **runtime kit** (renderer, audio, input, startup code) and the files the game needs once it is built. On first launch the builder turns the user's ROMs into the game. No ROM data is in this repository or in the release.
 
-This guide lists what each part is built from and the commands used for release 1.0. The build was done on Ubuntu 24.04 (x86-64). It is a manual process, not a one-command script.
+This guide lists what each part is built from and the commands used. The build runs on Ubuntu 24.04 (x86-64), including WSL.
+
+## One command
+
+`builder/build-installer.sh` does every step below and packs the installer zip. The runtime kit isn't in this repository, so it takes the kit from the 1.0 installer and swaps in the rebuilt frontend `main.o` (checked against its expected SHA-256):
+
+```
+sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
+                 zlib1g-dev python3 curl unzip zip xz-utils
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta1
+```
+
+The first run takes several hours, almost all of it cross-building LLVM; later runs reuse that work (in `~/daytona-build`, or `--work DIR`). The zip is written to `~/daytona-build/out/`. The builder is linked with the same linker script, libc wrappers and startup objects as the game, from the kit's `link.rsp` (see `builder/make-builder-rsp.py`).
 
 ## 1. Toolchain
 
