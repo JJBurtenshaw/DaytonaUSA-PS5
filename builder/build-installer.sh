@@ -159,7 +159,8 @@ rm -rf "$OBJ/b" && mkdir -p "$OBJ/b"
 cd "$OBJ/b"
 "$CXX" -std=c++17 -O2 -fno-rtti -fno-exceptions -w -I"$WORK/llvm-18/llvm/include" -I"$B18/include" \
   -I"$REPO/ps5-runtime/snapshots/D06E4/frontend/demo" -c "$REPO/builder/src/builder-main.cpp" -o builder-main.o
-for f in progress shims bump; do "$CC" -O2 -w -c "$REPO/builder/src/$f.c" -o "$f.o"; done
+# bump.c (a diagnostic allocator) is not linked: the builder uses libps5platform's heap, as 1.0 did.
+for f in progress shims; do "$CC" -O2 -w -c "$REPO/builder/src/$f.c" -o "$f.o"; done
 for f in adler32 crc32 deflate infback inffast inflate inftrees trees zutil compress uncompr; do
   "$CC" -O2 -w -DHAVE_UNISTD_H -c "$WORK/zlib/$f.c" -o "zlib_$f.o"; done
 "$CXX" -std=c++20 -O2 "${EXC[@]}" -w -I"$WORK/zlib" -I"$NT" -I"$REPO/ps5-runtime/preparer" \
