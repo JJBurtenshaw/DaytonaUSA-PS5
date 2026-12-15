@@ -7,7 +7,7 @@
 # so the script takes it from the 1.0 installer zip and swaps in the rebuilt frontend.
 # No ROM data is used or produced.
 #
-#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.1.0-beta1]
+#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.1.0-beta2]
 #
 # The first run takes several hours, almost all of it building LLVM. Later runs reuse
 # that work: delete DIR/stamps to start again. Needs these Ubuntu packages:
@@ -18,7 +18,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$HOME/daytona-build"
 BASE_ZIP=""
-VERSION="1.1.0-beta1"
+VERSION="1.1.0-beta2"
 JOBS="$(nproc)"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -207,7 +207,11 @@ unzip -q "$BASE_ZIP" -d "$STAGE"
 P="$STAGE/PPSA98638"; K="$P/builder/kit"
 [ -f "$K/sdk/sdk/target/lib/libps5platform.a" ] || { echo "$BASE_ZIP does not look like the 1.0 installer" >&2; exit 1; }
 cp "$OBJ/frontend-main.o" "$K/frontend/auxiliary-objects/main.o"
-cp "$REPO/sce_sys/param.json" "$P/sce_sys/param.json"
+# The builder runs with 1.0's param.json; it installs the game's own (with the 4.50 sound
+# fix) when the build succeeds. See install_in_place() in builder-main.cpp.
+echo "b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164  $P/sce_sys/param.json" | sha256sum -c --status \
+  || { echo "$BASE_ZIP has an unexpected sce_sys/param.json" >&2; exit 1; }
+cp "$REPO/sce_sys/param.json" "$P/builder/param-game.json"
 
 # ---- 7. link, convert, sign ---------------------------------------------------
 log "7. Linking the builder"
@@ -232,4 +236,4 @@ ZIP="$OUT/daytona-installer-$VERSION.zip"; rm -f "$ZIP"
 echo
 echo "Installer: $ZIP"
 echo "Host linker: $(ld.lld --version)"
-sha256sum "$ZIP" "$P/eboot.bin" "$P/sce_sys/param.json" "$K/frontend/auxiliary-objects/main.o"
+sha256sum "$ZIP" "$P/eboot.bin" "$P/builder/param-game.json" "$K/frontend/auxiliary-objects/main.o"

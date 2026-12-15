@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0-beta1 (test build, not for public release)
+## 1.1.0-beta2 (test build, not for public release)
 
 ### Added
 
@@ -14,7 +14,9 @@
 
 ### Changed
 
-- The builder shows "1.1.0 beta 1" in its title and writes `DAYTONA BUILDER 1.1.0-beta1` at the top of the build log.
+- The builder shows "1.1.0 beta 2" in its title and writes `DAYTONA BUILDER 1.1.0-beta2` at the top of the build log.
+- The builder runs with 1.0's `param.json` and installs the game's new one (`builder/param-game.json`) when the build succeeds. In beta 1 the builder ran under the new file's 298 MiB flexible-memory budget, and creating its compile threads failed (EAGAIN, "Could not prepare the ROMs (code 14)").
+- On start, the builder opens up its folder's permissions as far as the PS5 allows. If a folder is still read-only (for example after an FTP upload that copied the PC's file modes), it says so and how to fix it, instead of failing with code 11.
 - `builder/build-installer.sh` rebuilds the whole installer (PS5 clang and LLD, the builder, the frontend) with one command. See `docs/BUILDING.md`.
 - **ROMs are matched by content, not by name.** The builder now finds each of the 30 required ROMs by size, CRC32 and SHA-256 across every zip and loose file in `roms/` (and one level of subfolders), whatever the files are called. Current MAME sets that split the files between `daytona93.zip` and the parent `daytona.zip`, renamed zips, and folders inside zips all work.
 - **The builder lists missing or wrong ROMs.** If any required ROM isn't found, the screen shows "Some ROMs are missing or wrong" with each one's name and the CRC32 it needs, and flags files that have the right name but the wrong CRC or size. The same list is written to the build log.
