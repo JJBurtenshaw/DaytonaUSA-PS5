@@ -1,9 +1,10 @@
 # Changelog
 
-## 1.1.0-beta2 (test build, not for public release)
+## 1.1.0-beta3 (test build, not for public release)
 
 ### Added
 
+- **Steering dead zone** in the pause menu's settings, under Steering. Left and right step through 0, 5, 8, 10, 15, 20, 25 and 30%. The default, 8%, is the dead zone 1.0 always used. Raise it if the car keeps turning with the stick centred (stick drift). It applies to steering only; the triggers keep 8%. Settings move to format v6 (19 bytes); older settings files load with 8%. The settings rows are 17 px apart so the 14 rows fit.
 - **Main, Music and Sound FX volume** in the pause menu's settings (left and right in 10% steps, with a level bar). Main is the old Volume setting. Music and Sound FX scale the sound board's music and effects voices on its two sample chips. At 100% each, the default, the mix is unchanged and matches MAME's Model 1 sound board levels. The FM chip is not split between music and effects, so it follows only the Main volume. Settings saved by 1.0 load with Music and Sound FX at 100%.
 
 ### Fixed
@@ -14,14 +15,14 @@
 
 ### Changed
 
-- The builder shows "1.1.0 beta 2" in its title and writes `DAYTONA BUILDER 1.1.0-beta2` at the top of the build log.
+- The builder shows "1.1.0 beta 3" in its title and writes `DAYTONA BUILDER 1.1.0-beta3` at the top of the build log.
 - The builder runs with 1.0's `param.json` and installs the game's new one (`builder/param-game.json`) when the build succeeds. In beta 1 the builder ran under the new file's 298 MiB flexible-memory budget, and creating its compile threads failed (EAGAIN, "Could not prepare the ROMs (code 14)").
 - On start, the builder opens up its folder's permissions as far as the PS5 allows. If a folder is still read-only (for example after an FTP upload that copied the PC's file modes), it says so and how to fix it, instead of failing with code 11.
 - `builder/build-installer.sh` rebuilds the whole installer (PS5 clang and LLD, the builder, the frontend) with one command. See `docs/BUILDING.md`.
 - **ROMs are matched by content, not by name.** The builder now finds each of the 30 required ROMs by size, CRC32 and SHA-256 across every zip and loose file in `roms/` (and one level of subfolders), whatever the files are called. Current MAME sets that split the files between `daytona93.zip` and the parent `daytona.zip`, renamed zips, and folders inside zips all work.
 - **The builder lists missing or wrong ROMs.** If any required ROM isn't found, the screen shows "Some ROMs are missing or wrong" with each one's name and the CRC32 it needs, and flags files that have the right name but the wrong CRC or size. The same list is written to the build log.
 - The preparer's ROM manifest (`ps5-runtime/preparer/rom-manifest.hpp`) is now in the repository, with the script that generates it from the reference zip. It holds names, sizes and hashes only.
-- The game `eboot.bin` changes with the new frontend (`kit/frontend/auxiliary-objects/main.o`). Its pins in the builder move to `7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c` (signed), `55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19` (converted) and `713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5` (version table zeroed). The release needs the rebuilt `main.o` in the installer's kit.
+- The game `eboot.bin` changes with the new frontend (`kit/frontend/auxiliary-objects/main.o`). Its pins in the builder move to `da0c0b5b3468458937d0e5aa38749db3ae36c9024935c64a5ae356ba145c6f62` (signed), `9781727de13543bc1c3d5ba79cb985d243e4747fbb4d7de8447b561b77d0cab9` (converted) and `ce2be756ffe2947c81e958a706d0887886fa1245f9696432567c1e2fa60aae70` (version table zeroed). The release needs the rebuilt `main.o` in the installer's kit.
 - The game's `sce_sys/param.json` is pinned as `84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530`. The builder itself runs with 1.0's (`b93916e6…`).
 
 ## 1.0

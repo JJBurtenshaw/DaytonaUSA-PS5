@@ -12,19 +12,19 @@ struct Sample {
     bool test=false, service=false, start=false, view1=false, view2=false, view3=false, view4=false;
     bool up_edge=false, down_edge=false;
 };
-inline float magnitude(int raw) {
+inline float magnitude(int raw, float deadzone=0.08f) {
     const float x=std::clamp(raw/32767.0f,0.0f,1.0f);
-    constexpr float deadzone=0.08f;
     return x<=deadzone?0.0f:(x-deadzone)/(1.0f-deadzone);
 }
 class Mapping {
     int gear_=1;
 public:
     int gear() const { return gear_; }
-    template<class Inputs> Inputs map(const Sample& p, unsigned sensitivity=100) {
+    template<class Inputs> Inputs map(const Sample& p, unsigned sensitivity=100, unsigned deadzone=8) {
         Inputs in{};
         if(!p.connected) return in; // exact neutral baseline, including switches
-        const float s=magnitude(p.steer)-magnitude(-p.steer);
+        const float dz=std::min(deadzone,30u)/100.0f; // steering only; pedals keep 8%
+        const float s=magnitude(p.steer,dz)-magnitude(-p.steer,dz);
         const float adjusted = sensitivity==100 ? s : std::clamp(s*(std::clamp(sensitivity,50u,150u)/100.0f),-1.0f,1.0f);
         in.steer=static_cast<uint8_t>(std::lround(128.0f+96.0f*adjusted));
         in.accel=static_cast<uint8_t>(std::lround(32.0f+192.0f*magnitude(p.accel)));

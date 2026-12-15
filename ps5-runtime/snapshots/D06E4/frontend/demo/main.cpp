@@ -177,7 +177,7 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
    if(i>1){
     controls.poll();if(controls.quit_requested())break;
     if(controls.pause_edge()){if(!pause_session())break;controls.poll();if(controls.quit_requested())break;}
-    const auto inputs=controls.map<rt::Inputs>(settings.sensitivity);
+    const auto inputs=controls.map<rt::Inputs>(settings.sensitivity,settings.deadzone);
     fp_probe::normalize();game.run_frame(inputs);require(ieee(),"IEEE CONTROL STATE CHANGED IN FRAME");
    }
    require(game.frames()==i && game.screen_width()==daytona_polish::logical_width(settings),"UNEXPECTED FRAME COUNT OR WIDTH");
