@@ -135,7 +135,9 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
  begin(r,"AUDIO");auto mixer=std::make_unique<daytona_audio::Mixer>();
  ps5::audio::NativeStream audio;
  require(audio.initialize(48000,2,ps5::audio::Limits{512,9216,12000}),"NATIVE AUDIO INITIALIZATION FAILED");
- audio.set_volume(settings.volume);audio.set_muted(settings.muted!=0);
+ // Main volume on the output stream; music and effects on the sound board's voices (both 100: the arcade mix).
+ auto apply_volumes=[&](){audio.set_volume(settings.volume);audio.set_muted(settings.muted!=0);game.sound()->set_volumes(float(settings.music)/100.f,float(settings.effects)/100.f);};
+ apply_volumes();
  const char* driver=SDL_GetCurrentAudioDriver();require(driver && std::strcmp(driver,"ps5")==0,"UNEXPECTED AUDIO DRIVER");
  require(ieee(),"IEEE CONTROL STATE CHANGED DURING AUDIO INIT");
  auto audio_report=[&](){r.audio=audio.stats();r.mixed=mixer->mixed;r.peak=mixer->peak;r.skew=mixer->peak_skew;r.clipped=mixer->clipped;r.nonfinite=mixer->nonfinite;};
@@ -161,7 +163,7 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
   if(!exit && (before.widescreen_3d!=settings.widescreen_3d || before.wide_background_2d!=settings.wide_background_2d || before.stretch_to_fill!=settings.stretch_to_fill || before.scale!=settings.scale)){apply_display();++r.display_changes;}
   if(before!=settings){require(daytona_polish::save(settings_path,settings),"SETTINGS SAVE FAILED");++r.settings_saves;settings_warning=false;}
   report_settings();controls.suppress_held();
-  if(!exit){audio.set_volume(settings.volume);audio.set_muted(settings.muted!=0);audio.resume();}
+  if(!exit){apply_volumes();audio.resume();}
   const auto now=SDL_GetTicks();r.paused_ms+=paused.sample(now);clock.discard(now);
   fp_probe::normalize();checked();return !exit;
  };

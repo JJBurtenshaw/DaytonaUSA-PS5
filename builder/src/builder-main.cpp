@@ -241,7 +241,7 @@ static int assemble_title(){
   struct Pin{const char* rel; const char* src; const char* sha;};
   const std::string R=g_root;
   const Pin pins[]={
-    {"eboot.bin",nullptr,"9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98"},
+    {"eboot.bin",nullptr,"7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c"},
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
@@ -283,8 +283,8 @@ static int assemble_title(){
 
 // Title mode: the builder is the game's own title. Once the game is built and verified,
 // swap the game's eboot.bin in for the builder's, so the same icon launches the game.
-static const char* PIN_ZEROED_ELF="97982d05f3fc2cffe74157b7c1678294e59f06e2b3b4a8e07a9404303faf5cb0";
-static const char* PIN_EBOOT="9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
+static const char* PIN_ZEROED_ELF="713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5";
+static const char* PIN_EBOOT="7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
 static const char* PIN_LIBC_GAME="8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88";  // signed; decrypts to the reference 7e82ce9a
 static const char* PIN_ROM="a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82";
 // The converted eboot ends with a module-version table (after the "eboot.elf" PATH record).
@@ -465,7 +465,7 @@ int main(int,char**){
       std::vector<std::function<void()>> cj{[&]{crc=run_native_tool(RP("/out/native-convert.args").c_str());}}; run_big_stack(cj); t3=now();
       logf("CONVERT rc=%d seconds=%.2f eboot_elf_sha256=%s\n",crc,t3-t2,file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       if(crc==0){
-        if(file_sha256(RP("/out/eboot.elf").c_str())!="0ce19b7ecc73be293df1b2b8405d807faca49345dfdd7ba7660a7f0346c180b6"){logf("CONVERT_UNEXPECTED\n");crc=60;}
+        if(file_sha256(RP("/out/eboot.elf").c_str())!="55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19"){logf("CONVERT_UNEXPECTED\n");crc=60;}
         else if(!zero_version_table(RP("/out/eboot.elf"))){logf("ZERO_TABLE_FAILED\n");crc=61;}
         else logf("ZERO_TABLE eboot_elf_sha256=%s\n",file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       }
