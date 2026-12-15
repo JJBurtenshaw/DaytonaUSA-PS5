@@ -14,6 +14,8 @@ sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-to
 builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta1
 ```
 
+For 1.1.0-beta1 the builder `eboot.bin` comes out as `fb4d15edbc76a1b7ac961cac9dec93569cb504e3df33fc79633cb44c53032328` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
+
 The first run takes several hours, almost all of it cross-building LLVM; later runs reuse that work (in `~/daytona-build`, or `--work DIR`). The zip is written to `~/daytona-build/out/`. The builder is linked with the same linker script, libc wrappers and startup objects as the game, from the kit's `link.rsp` (see `builder/make-builder-rsp.py`).
 
 ## 1. Toolchain

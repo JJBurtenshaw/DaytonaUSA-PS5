@@ -227,7 +227,9 @@ ld.lld @"$OBJ/builder.rsp" 2>&1 | grep -v 'unknown -z value: nodynamic-undefined
 # ---- 8. zip -------------------------------------------------------------------
 log "8. Packing"
 ZIP="$OUT/daytona-installer-$VERSION.zip"; rm -f "$ZIP"
-(cd "$STAGE" && find PPSA98638 -exec touch -d '2026-12-15 00:00:00' {} + && zip -q -X -r "$ZIP" PPSA98638)
+# Fixed timestamps and file order, so the same inputs give the same zip.
+(cd "$STAGE" && find PPSA98638 -exec touch -d '2026-12-15 00:00:00' {} + && find PPSA98638 | LC_ALL=C sort | zip -q -X -@ "$ZIP")
 echo
 echo "Installer: $ZIP"
+echo "Host linker: $(ld.lld --version)"
 sha256sum "$ZIP" "$P/eboot.bin" "$P/sce_sys/param.json" "$K/frontend/auxiliary-objects/main.o"
