@@ -86,10 +86,15 @@ inline void toggle_switch(Pixels& p,unsigned x,unsigned y,bool on){
  const int cx=on?38:9;
  for(int j=1;j<17;++j)for(int i=cx-7;i<=cx+7;++i){int dx=i-cx,dy=j-9;if(dx*dx+dy*dy<=49)rect(p,x+unsigned(i),y+unsigned(j),1,1,0xfff2f5fau);}
 }
+// Volume level: a 80x7 track filled in proportion to 0..100.
+inline void level_bar(Pixels& p,unsigned x,unsigned y,unsigned percent){
+ constexpr unsigned w=80,h=7;const unsigned fill=std::min(percent,100u)*w/100;
+ rect(p,x,y,w,h,0xff666b73u);rect(p,x,y,fill,h,0xff279c68u);
+}
 inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning){
  using daytona_polish::Page;constexpr uint32_t bg=0xff101b2d,white=0xfff2f5fa,accent=0xff245e9d,dim=0xffadbfda;
  p.fill(bg);rect(p,0,0,width,7,0xffe12e38);text(p,32,24,"DAYTONA USA",5,white);
- const char* rows[11]{};unsigned count=0;char steer[40],vol[40],res[40],output[40],filter[40],active[48];
+ const char* rows[13]{};unsigned count=0;char steer[40],vol[40],music[40],effects[40],res[40],output[40],filter[40],active[48];
  const bool settings=m.page()==Page::settings;
  if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);rows[0]="RESUME GAME";rows[1]="SETTINGS";rows[2]="CREDITS";rows[3]="EXIT GAME";count=4;}
  else if(m.page()==Page::credits){
@@ -101,11 +106,12 @@ inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::S
   text(p,32,278,"THANKS TO THE HOMEBREW COMMUNITY",2,white);
   text(p,32,307,"INDEPENDENT HOMEBREW PROJECT",2,dim);
  }
- else if(settings){text(p,32,65,"SETTINGS",3,dim);std::snprintf(steer,sizeof steer,"STEERING: %u%%",s.sensitivity);std::snprintf(vol,sizeof vol,"VOLUME: %u%%",s.volume);rows[0]=steer;rows[1]="Widescreen (3D)";rows[2]="Wide background (2D)";rows[3]="Stretch to fill screen";rows[4]=vol;rows[5]="MUTE";std::snprintf(res,sizeof res,"INTERNAL RESOLUTION: %uX",s.scale);rows[6]=res;std::snprintf(output,sizeof output,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");rows[7]=output;std::snprintf(filter,sizeof filter,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");rows[8]=filter;rows[9]="RESET DEFAULTS";rows[10]="BACK";count=11;std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,314,active,2,dim);}
+ else if(settings){text(p,32,65,"SETTINGS",3,dim);std::snprintf(steer,sizeof steer,"STEERING: %u%%",s.sensitivity);std::snprintf(vol,sizeof vol,"MAIN VOLUME: %u%%",s.volume);std::snprintf(music,sizeof music,"MUSIC: %u%%",s.music);std::snprintf(effects,sizeof effects,"SOUND FX: %u%%",s.effects);rows[0]=steer;rows[1]="Widescreen (3D)";rows[2]="Wide background (2D)";rows[3]="Stretch to fill screen";rows[4]=vol;rows[5]=music;rows[6]=effects;rows[7]="MUTE";std::snprintf(res,sizeof res,"INTERNAL RESOLUTION: %uX",s.scale);rows[8]=res;std::snprintf(output,sizeof output,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");rows[9]=output;std::snprintf(filter,sizeof filter,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");rows[10]=filter;rows[11]="RESET DEFAULTS";rows[12]="BACK";count=13;std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,322,active,2,dim);}
  else {text(p,32,65,m.page()==Page::exit_confirm?"EXIT GAME?":"RESET SETTINGS?",3,dim);text(p,32,140,"X CONFIRM / O CANCEL",3,white);}
- for(unsigned i=0;i<count;++i){unsigned y=(settings?90:95)+i*(settings?20:36);if(i==m.row())rect(p,24,y-3,448,settings?20:30,accent);text(p,32,y,rows[i],3,white);
-  if(settings&&(i==1||i==2||i==3||i==5)){bool on=i==1?s.widescreen_3d:i==2?s.wide_background_2d:i==3?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}}
- if(load_warning)text(p,32,326,"SETTINGS INVALID - USING DEFAULTS",2,0xffffc060);
+ for(unsigned i=0;i<count;++i){unsigned y=(settings?86:95)+i*(settings?18:36);if(i==m.row())rect(p,24,y-2,448,settings?18:30,accent);text(p,32,y,rows[i],3,white);
+  if(settings&&(i==1||i==2||i==3||i==7)){bool on=i==1?s.widescreen_3d:i==2?s.wide_background_2d:i==3?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}
+  if(settings&&i>=4&&i<=6)level_bar(p,368,y+4,i==4?s.volume:i==5?s.music:s.effects);}
+ if(load_warning)text(p,32,336,"SETTINGS INVALID - USING DEFAULTS",2,0xffffc060);
  text(p,32,352,m.page()==Page::credits?"X / O BACK":"DPAD MOVE / X SELECT / O BACK",2,dim);
 }
 }

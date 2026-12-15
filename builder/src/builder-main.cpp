@@ -17,6 +17,7 @@
 #include <dirent.h>
 #include <cctype>
 #include <cerrno>
+#include <algorithm>
 #include "llvm/ADT/ArrayRef.h"
 #include "ps5platform/heap.h"
 
@@ -170,14 +171,41 @@ static void rm_tree(const std::string& d){
   }
   rmdir(d.c_str());
 }
-// ROM archives: any daytona*.zip in these places (prepare verifies every member by hash)
+// ROM inputs: every file in these folders, and one level of subfolders, whatever it is named.
+// prepare finds each required ROM by size and CRC32 (then SHA-256) inside ZIPs or as a loose file.
+// A USB drive's top level is only searched for .zip files.
 static std::vector<std::string> find_roms(){
-  std::vector<std::string> out;
+  std::vector<std::string> out; const size_t cap=200;
   std::string rr=RP("/roms"), tr=std::string(TITLE_DIR)+"/roms";
-  const char* dirs[]={tr.c_str(),rr.c_str(),"/data/roms","/mnt/usb0","/mnt/usb1","/mnt/usb0/roms","/mnt/usb1/roms"};
-  for(const char* d: dirs){ if(DIR* dp=opendir(d)){ while(dirent* e=readdir(dp)){ std::string n=e->d_name; std::string l=n; for(auto& c:l)c=(char)tolower(c);
-        if(l.size()>4&&l.compare(0,7,"daytona")==0&&l.compare(l.size()-4,4,".zip")==0&&out.size()<8)out.push_back(std::string(d)+"/"+n);} closedir(dp);} }
+  auto lower=[](std::string s){for(auto& c:s)c=(char)tolower((unsigned char)c);return s;};
+  auto add_dir=[&](const std::string& d,bool zips_only,int depth,auto& self)->void{
+    DIR* dp=opendir(d.c_str()); if(!dp)return;
+    std::vector<std::string> names; while(dirent* e=readdir(dp)){std::string n=e->d_name; if(n!="."&&n!=".."&&n[0]!='.')names.push_back(n);} closedir(dp);
+    std::sort(names.begin(),names.end());
+    for(auto& n:names){ if(out.size()>=cap)return; std::string p=d+"/"+n, l=lower(n);
+      if(is_dir(p)){ if(depth>0)self(p,zips_only,depth-1,self); continue; }
+      if(l=="put-roms-here.txt")continue;
+      if(zips_only&&!(l.size()>4&&l.compare(l.size()-4,4,".zip")==0))continue;
+      if(std::find(out.begin(),out.end(),p)==out.end())out.push_back(p); } };
+  for(const std::string& d:{tr,rr,std::string("/data/roms"),std::string("/mnt/usb0/roms"),std::string("/mnt/usb1/roms")}) add_dir(d,false,1,add_dir);
+  for(const char* d:{"/mnt/usb0","/mnt/usb1"}) add_dir(d,true,0,add_dir);
   return out;
+}
+// The ROM screen: prepare's report, cut down to the ROMs that are missing or wrong.
+static void show_rom_report(const std::string& path){
+  std::vector<std::string> lines=read_lines(path.c_str()); std::string list; int ok=0,bad=0;
+  for(auto& l:lines){ char kind[16]={0},name[64]={0},want[16]={0},got[32]={0};
+    int n=std::sscanf(l.c_str(),"%15s %63s %15s %31s",kind,name,want,got); if(n<2)continue; std::string k=kind;
+    if(k=="OK"){ok++;continue;}
+    if(k=="SKIP"){logf("ROM_%s\n",l.c_str());continue;}
+    logf("ROM_%s\n",l.c_str()); bad++; char row[160];
+    if(k=="MISSING") std::snprintf(row,sizeof row,"%s\tmissing (CRC %s)",name,want);
+    else if(k=="WRONG"&&std::strncmp(got,"size-",5)==0) std::snprintf(row,sizeof row,"%s\twrong size (%s bytes)",name,got+5);
+    else if(k=="WRONG") std::snprintf(row,sizeof row,"%s\twrong CRC %s, need %s",name,got,want);
+    else std::snprintf(row,sizeof row,"%s\tbad dump (CRC %s matches, data differs)",name,want);
+    list+=row; list+="\n"; }
+  char head[160]; std::snprintf(head,sizeof head,"%d of %d ROMs found. These are missing or wrong:",ok,ok+bad);
+  progress_message_only(1); progress_detail(head); progress_list(list.c_str());
 }
 static int run_generators(){
   std::string w=g_root+"/work";
@@ -187,10 +215,13 @@ static int run_generators(){
   std::vector<std::string> roms=find_roms();
   for(auto& r:roms)logf("ROM_FOUND %s\n",r.c_str());
   const std::string tr=std::string(TITLE_DIR)+"/roms";
-  if(roms.empty()){logf("ROM_MISSING put daytona.zip and daytona93.zip in %s\n",tr.c_str());progress_message_only(1);progress_detail(("Put daytona.zip and daytona93.zip in "+tr).c_str());return 10;}
+  if(roms.empty()){logf("ROM_MISSING put the Daytona USA ROMs in %s\n",tr.c_str());progress_message_only(1);progress_detail(("Put your Daytona USA ROM zips (daytona.zip and daytona93.zip) in "+tr).c_str());return 10;}
   progress_stage("Checking your ROMs",B_GEN,B_GEN+0.02,1);
-  double t=now(); std::vector<std::string> a={"prepare",w+"/prepared/daytona93.zip"}; for(auto& r:roms)a.push_back(r);
-  int rc=invoke(d08_prepare_main,a); logf("PREPARE rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 11;
+  const std::string report=w+"/rom-report.txt";
+  double t=now(); std::vector<std::string> a={"prepare","--report",report,w+"/prepared/daytona93.zip"}; for(auto& r:roms)a.push_back(r);
+  int rc=invoke(d08_prepare_main,a); logf("PREPARE rc=%d seconds=%.2f\n",rc,now()-t);
+  if(rc==2){show_rom_report(report);return 16;}
+  if(rc!=0)return 11;
   logf("PREPARED_ZIP sha256=%s\n",file_sha256((w+"/prepared/daytona93.zip").c_str()).c_str());
   progress_stage("Reading the ROMs",B_GEN+0.02,B_GEN+0.11,5.6); t=now(); rc=invoke(d08_import_main,{"m2import",w+"/prepared/daytona93.zip",w+"/daytona93"}); logf("IMPORT rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 12;
   progress_stage("Translating the geometry processor",B_GEN+0.11,B_GEN+0.115,0.1); t=now(); rc=invoke(d08_tgp_main,{"m2tgprecomp",w+"/daytona93/tgp_program.bin",w+"/tgp_gen.cpp"}); logf("TGP rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 13;
@@ -210,7 +241,7 @@ static int assemble_title(){
   struct Pin{const char* rel; const char* src; const char* sha;};
   const std::string R=g_root;
   const Pin pins[]={
-    {"eboot.bin",nullptr,"9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98"},
+    {"eboot.bin",nullptr,"7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c"},
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
@@ -252,8 +283,8 @@ static int assemble_title(){
 
 // Title mode: the builder is the game's own title. Once the game is built and verified,
 // swap the game's eboot.bin in for the builder's, so the same icon launches the game.
-static const char* PIN_ZEROED_ELF="97982d05f3fc2cffe74157b7c1678294e59f06e2b3b4a8e07a9404303faf5cb0";
-static const char* PIN_EBOOT="9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
+static const char* PIN_ZEROED_ELF="713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5";
+static const char* PIN_EBOOT="7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
 static const char* PIN_LIBC_GAME="8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88";  // signed; decrypts to the reference 7e82ce9a
 static const char* PIN_ROM="a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82";
 // The converted eboot ends with a module-version table (after the "eboot.elf" PATH record).
@@ -390,8 +421,8 @@ static int verify_installed(){
 }
 int main(int,char**){
   { struct stat st{}; if(stat(TITLE_DIR "/builder/link.rsp",&st)==0){ g_root=TITLE_DIR "/builder"; g_title_mode=true; } }
-  logf("DAYTONA BUILDER 1.0 root=%s\n",g_root.c_str());
-  { int pr=progress_start("Daytona USA for PS5"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
+  logf("DAYTONA BUILDER 1.1.0-beta1 root=%s\n",g_root.c_str());
+  { int pr=progress_start("Daytona USA for PS5 - 1.1.0 beta 1"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
   // clang and lld print their errors to stderr: keep them
   if(std::freopen(g_title_mode? "/data/daytona-build-stderr.txt" : RP("/stderr.txt").c_str(),"w",stderr)) setvbuf(stderr,nullptr,_IONBF,0);
   install_fault();
@@ -407,7 +438,7 @@ int main(int,char**){
     "chunk_012.cpp","chunk_005.cpp","chunk_011.cpp","chunk_016.cpp","chunk_017.cpp","chunk_010.cpp","chunk_001.cpp",
     "chunk_004.cpp","chunk_009.cpp","chunk_003.cpp","chunk_007.cpp","chunk_002.cpp","chunk_014.cpp","gen_table.cpp"};
   { double tg=now(); int grc=run_generators(); logf("GENERATE rc=%d seconds=%.2f\n",grc,now()-tg);
-    if(grc!=0){ if(grc==10) progress_finish(0,"No Daytona ROMs found"); else fail_screen("Could not prepare the ROMs",grc); if(log_fd>=0)fsync(log_fd); progress_wait_x(600); sceSystemServiceLoadExec("exit",nullptr); for(;;)sceKernelUsleep(100000);} }
+    if(grc!=0){ if(grc==10) progress_finish(0,"No Daytona ROMs found"); else if(grc==16) progress_finish(0,"Some ROMs are missing or wrong"); else fail_screen("Could not prepare the ROMs",grc); if(log_fd>=0)fsync(log_fd); progress_wait_x(600); sceSystemServiceLoadExec("exit",nullptr); for(;;)sceKernelUsleep(100000);} }
   logf("START threads=%d files=%zu\n",threads,files.size());
   progress_stage("Compiling the game",B_CC,B_LINK,27); progress_note("This only needs to be done once"); progress_detail("0 of 26 files compiled");
   double t0=now();
@@ -434,7 +465,7 @@ int main(int,char**){
       std::vector<std::function<void()>> cj{[&]{crc=run_native_tool(RP("/out/native-convert.args").c_str());}}; run_big_stack(cj); t3=now();
       logf("CONVERT rc=%d seconds=%.2f eboot_elf_sha256=%s\n",crc,t3-t2,file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       if(crc==0){
-        if(file_sha256(RP("/out/eboot.elf").c_str())!="0ce19b7ecc73be293df1b2b8405d807faca49345dfdd7ba7660a7f0346c180b6"){logf("CONVERT_UNEXPECTED\n");crc=60;}
+        if(file_sha256(RP("/out/eboot.elf").c_str())!="55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19"){logf("CONVERT_UNEXPECTED\n");crc=60;}
         else if(!zero_version_table(RP("/out/eboot.elf"))){logf("ZERO_TABLE_FAILED\n");crc=61;}
         else logf("ZERO_TABLE eboot_elf_sha256=%s\n",file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       }

@@ -2,7 +2,21 @@
 
 The installer is one PS5 app (`PPSA98638`). It contains the **builder** (`eboot.bin`), a prebuilt **runtime kit** (renderer, audio, input, startup code) and the files the game needs once it is built. On first launch the builder turns the user's ROMs into the game. No ROM data is in this repository or in the release.
 
-This guide lists what each part is built from and the commands used for release 1.0. The build was done on Ubuntu 24.04 (x86-64). It is a manual process, not a one-command script.
+This guide lists what each part is built from and the commands used. The build runs on Ubuntu 24.04 (x86-64), including WSL.
+
+## One command
+
+`builder/build-installer.sh` does every step below and packs the installer zip. The runtime kit isn't in this repository, so it takes the kit from the 1.0 installer and swaps in the rebuilt frontend `main.o` (checked against its expected SHA-256):
+
+```
+sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
+                 zlib1g-dev python3 curl unzip zip xz-utils
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta1
+```
+
+For 1.1.0-beta1 the builder `eboot.bin` comes out as `fb4d15edbc76a1b7ac961cac9dec93569cb504e3df33fc79633cb44c53032328` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
+
+The first run takes several hours, almost all of it cross-building LLVM; later runs reuse that work (in `~/daytona-build`, or `--work DIR`). The zip is written to `~/daytona-build/out/`. The builder is linked with the same linker script, libc wrappers and startup objects as the game, from the kit's `link.rsp` (see `builder/make-builder-rsp.py`).
 
 ## 1. Toolchain
 
@@ -75,6 +89,28 @@ The kit's objects come from `ps5-runtime/`:
 
 Dependencies are fetched by `ps5-runtime/runtime/tools/setup-native-dependencies.sh` at the versions pinned in `dependencies.lock.json`.
 
+### Frontend (`kit/frontend/auxiliary-objects/main.o`)
+
+The game's frontend (pause menu, settings, audio mix) is `ps5-runtime/snapshots/D06E4/frontend/demo/main.cpp`. It is built with Ubuntu's clang 18.1.3 against ps5-payload-sdk v0.42 and SDL2 from pacbrew v0.40.2 (both pinned in `ps5-runtime/runtime/dependencies.lock.json`). With these flags the 1.0 `main.o` rebuilds byte for byte:
+
+```
+S=ps5-runtime/snapshots
+clang++-18 -target x86_64-sie-ps5 -fvisibility-nodllstorageclass=default -isysroot $SDK \
+  -isystem $SDK/target/include/c++/v1 -isystem $SDK/target/include \
+  -fno-stack-protector -fno-plt -femulated-tls \
+  -I$S/D06E4/frontend/demo -I$S/D06E4/frontend -I$S/D06E4/frontend/platform -I$S/D05G4G4 \
+  -I$S/D06E3/snapshot/source/src -isystem $S/D06E3/snapshot/source/extern/ymfm/src \
+  -I$S/D06E3/snapshot/source/extern/softfloat/source/include -isystem $S/D06E3/snapshot/source/extern/lzma/C \
+  -I$PACBREW/opt/ps5-payload-sdk/target/user/homebrew/include/SDL2 \
+  -std=c++20 -fexceptions -fcxx-exceptions -O3 \
+  -fno-fast-math -ffp-contract=off -fdenormal-fp-math=ieee,ieee \
+  -DM2_AUDIO_BUFFER_REUSE=1 -DM2_CALLBACK_SLOT_REUSE=1 -DM2_RASTER_ORDER_REUSE=1 -DM2_RASTER_SHADE_CACHE=1 \
+  -DLITTLEENDIAN=1 -DSOFTFLOAT_FAST_INT64 -DTHREAD_LOCAL=__thread \
+  -c $S/D06E4/frontend/demo/main.cpp -o main.o
+```
+
+A change to the frontend changes the game's `eboot.bin`, so its pins in `builder/src/builder-main.cpp` (and the table below) must move with it. They can be worked out off the console: link the kit with the builder's `link.rsp` using stock LLD 21.1.8 and a set of console-compiled `out/*.o`, run `ps5-native-tool link` with `native-convert.args`, zero the version table after the `eboot.elf` PATH record, then `ps5-native-tool self --sign` with `native-sign.args`. Done with the 1.0 kit, this gives exactly the 1.0 pins.
+
 ## 5. libc.prx
 
 `sce_module/libc.prx` is built by `third_party/ps5-native-tool/libc_builder.cpp`. For the release, its SDK version table is zeroed and the module is then signed:
@@ -85,13 +121,15 @@ ps5-native-tool self --sign --in libc-zeroed.prx --out libc.prx
 
 The builder applies the same step to the game's `eboot.elf` on the console.
 
-## Expected hashes (release 1.0)
+## Expected hashes (next release)
 
 The builder checks these on the console and refuses to install on a mismatch:
 
 | File | SHA-256 |
 | --- | --- |
-| Game `eboot.bin` (built on the PS5) | `9397efb68d86a1ee56daff2cd5051d6b5980d295f066bc1e92a29f9691a31f98` |
+| Game `eboot.elf` after convert | `55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19` |
+| Game `eboot.elf` after zeroing the version table | `713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5` |
+| Game `eboot.bin` (built on the PS5) | `7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c` |
 | Game `sce_module/libc.prx` | `8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88` |
 
 ## Permissions
