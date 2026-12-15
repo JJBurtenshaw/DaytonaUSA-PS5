@@ -9,6 +9,7 @@ void progress_set(const char *stage, double frac);
 void progress_stage(const char *label, double lo, double hi, double expected_secs);
 void progress_note(const char *note);  /* small line under the stage, while running */
 void progress_detail(const char *d);
+void progress_list(const char *lines); /* newline-separated rows shown under the detail (e.g. missing ROMs); NULL clears */
 void progress_finish(int ok, const char *msg);
 void progress_message_only(int on);   /* hide bar, percentage and time */
 void progress_set_total(double secs); /* expected whole-build seconds */

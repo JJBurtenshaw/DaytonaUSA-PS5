@@ -48,6 +48,7 @@ static int vh = -1;
 static struct kevent *eq;
 static pthread_mutex_t mu = PTHREAD_MUTEX_INITIALIZER;
 static char st_title[128] = "Daytona USA", st_stage[160] = "Starting", st_detail[160] = "", st_note[160] = "";
+static char st_list[4096] = "";
 static double st_frac = 0;
 static double sg_lo = 0, sg_hi = 0, sg_exp = 1; static struct timespec sg_t0; static int sg_on = 0;
 static int st_state = 0; /* 0 running 1 done 2 failed */
@@ -76,6 +77,39 @@ static void text(int x, int y, const char *s, int scale, uint32_t c) {
   }
 }
 
+/* Message screen with a list of rows ("name\tstatus"): up to 19 rows a column, two columns,
+ * "and N more" after that. Names and statuses each line up in their own column. */
+static int list_row(const char **p, char *name, char *status, size_t cap) {
+  if (!**p) return 0;
+  const char *e = strchr(*p, '\n'); size_t l = e ? (size_t)(e - *p) : strlen(*p);
+  const char *t = memchr(*p, '\t', l); size_t nl = t ? (size_t)(t - *p) : l;
+  size_t sl = t ? l - nl - 1 : 0;
+  if (nl >= cap) nl = cap - 1; if (sl >= cap) sl = cap - 1;
+  memcpy(name, *p, nl); name[nl] = 0; memcpy(status, t ? t + 1 : "", sl); status[sl] = 0;
+  *p = e ? e + 1 : *p + l; return 1;
+}
+static void draw_list_screen(const char *title, const char *stage, const char *detail, const char *list, int state) {
+  text((W - text_w(title, 5)) / 2, 120, title, 5, RGB(255, 255, 255));
+  uint32_t stc = state == 2 ? RGB(255, 120, 120) : state == 1 ? RGB(120, 230, 150) : RGB(200, 210, 230);
+  text((W - text_w(stage, 4)) / 2, 230, stage, 4, stc);
+  if (detail[0]) text((W - text_w(detail, 3)) / 2, 300, detail, 3, RGB(150, 160, 180));
+  enum { ROWS = 19, Y0 = 380, DY = 30, S = 2 };
+  char name[96], status[96]; const char *p;
+  int n = 0, nw = 0, sw = 0;
+  for (p = list; list_row(&p, name, status, sizeof name); n++) {
+    int a = text_w(name, S), b = text_w(status, S); if (a > nw) nw = a; if (b > sw) sw = b; }
+  int cols = n > ROWS ? 2 : 1, shown = n > 2 * ROWS ? 2 * ROWS - 1 : n;
+  int colw = nw + 30 + sw, gap = 80;
+  int x0 = (W - (cols * colw + (cols - 1) * gap)) / 2; if (x0 < 40) x0 = 40;
+  p = list;
+  for (int i = 0; i < shown && list_row(&p, name, status, sizeof name); i++) {
+    int x = x0 + (i / ROWS) * (colw + gap), y = Y0 + (i % ROWS) * DY;
+    text(x, y, name, S, RGB(255, 255, 255)); text(x + nw + 30, y, status, S, RGB(255, 170, 110)); }
+  if (shown < n) { char more[96]; snprintf(more, sizeof more, "and %d more (see /data/daytona-build-log.txt)", n - shown);
+    text(x0 + colw + gap, Y0 + (ROWS - 1) * DY, more, S, RGB(150, 160, 180)); }
+  if (state != 0) { const char *x = "Press X to close"; text((W - text_w(x, 4)) / 2, Y0 + ROWS * DY + 60, x, 4, RGB(255, 255, 255)); }
+}
+
 static void draw(void) {
   char title[128], stage[160], detail[160], note[160]; double f; int state;
   pthread_mutex_lock(&mu);
@@ -97,6 +131,9 @@ static void draw(void) {
   int nobar, endsecs; double total;
   pthread_mutex_lock(&mu); nobar = st_nobar; endsecs = st_end_secs; total = st_total; pthread_mutex_unlock(&mu);
   rect(0, 0, W, H, RGB(12, 16, 28));
+  static char list[sizeof st_list];
+  pthread_mutex_lock(&mu); memcpy(list, st_list, sizeof list); pthread_mutex_unlock(&mu);
+  if (list[0] && nobar) { draw_list_screen(title, stage, detail, list, state); return; }
   text((W - text_w(title, 6)) / 2, 260, title, 6, RGB(255, 255, 255));
   uint32_t stc = state == 2 ? RGB(255, 120, 120) : state == 1 ? RGB(120, 230, 150) : RGB(200, 210, 230);
   text((W - text_w(stage, 4)) / 2, 420, stage, 4, stc);
@@ -182,6 +219,7 @@ void progress_set(const char *stage, double frac) {
   pthread_mutex_unlock(&mu);
 }
 void progress_note(const char *d) { pthread_mutex_lock(&mu); snprintf(st_note, sizeof st_note, "%s", d ? d : ""); pthread_mutex_unlock(&mu); }
+void progress_list(const char *l) { pthread_mutex_lock(&mu); snprintf(st_list, sizeof st_list, "%s", l ? l : ""); pthread_mutex_unlock(&mu); }
 void progress_detail(const char *d) { pthread_mutex_lock(&mu); snprintf(st_detail, sizeof st_detail, "%s", d ? d : ""); pthread_mutex_unlock(&mu); }
 void progress_finish(int ok, const char *msg) {
   struct timespec t; clock_gettime(CLOCK_MONOTONIC, &t);

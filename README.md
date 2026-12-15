@@ -42,13 +42,13 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 
 - A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40).
 - An FTP server on the PS5 (or ShadowMountPlus's file manager) to copy files.
-- The MAME ROM sets `daytona.zip` and `daytona93.zip`.
+- The MAME ROM sets `daytona.zip` and `daytona93.zip`. The builder finds each ROM by its CRC32 and SHA-256, so the zip and file names don't matter, and loose ROM files or extra zips are fine too.
 
 ## Install
 
 1. Download `daytona-installer-<version>.zip` from Releases and unzip it on your PC.
 2. Copy the `PPSA98638` folder to `/data/homebrew/` on the PS5.
-3. Put `daytona.zip` and `daytona93.zip` in `/data/homebrew/PPSA98638/roms/`.
+3. Put your ROM zips (`daytona.zip` and `daytona93.zip`) in `/data/homebrew/PPSA98638/roms/`.
 4. In ShadowMountPlus, rescan so **Daytona USA** appears on the home screen.
 5. Start it. The first launch builds the game. A progress bar shows each step and the time left.
 6. When it says **Done!**, press X to close, then start it again to play.
@@ -60,13 +60,14 @@ The build only runs once. Afterwards the same icon starts the game directly. You
 | Problem | Fix |
 | --- | --- |
 | "No Daytona ROMs found" | Put both ROM zips in `/data/homebrew/PPSA98638/roms/` and start again. |
+| "Some ROMs are missing or wrong" | The screen lists each ROM that wasn't found, with the CRC32 it needs, and any file that has the right name but the wrong CRC or size. Add the missing ROMs (usually from the parent set `daytona.zip`, or a different dump) and start again. The full list is also in `/data/daytona-build-log.txt`. |
 | "Can't start the game or app" (CE-107750-0) | Make sure `eboot.bin` and `sce_module/libc.prx` have permission 777 (execute bit set). Some FTP clients upload as 644. The builder sets this itself after a build. |
 
 ## How it works
 
 On first launch the builder:
 
-1. Checks the ROMs and merges them into one prepared `daytona93.zip`.
+1. Finds each required ROM by CRC32 and SHA-256 across every zip and file in `roms/`, and merges them into one prepared `daytona93.zip`.
 2. Translates the i960 main CPU, TGP geometry processor and 68000 sound CPU into C++ (26 files).
 3. Compiles them with clang 18 at -O3 on six CPU cores, running inside the app.
 4. Links them with LLD against the prebuilt runtime (renderer, audio, input).

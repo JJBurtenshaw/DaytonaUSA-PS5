@@ -17,6 +17,7 @@
 #include <dirent.h>
 #include <cctype>
 #include <cerrno>
+#include <algorithm>
 #include "llvm/ADT/ArrayRef.h"
 #include "ps5platform/heap.h"
 
@@ -170,14 +171,41 @@ static void rm_tree(const std::string& d){
   }
   rmdir(d.c_str());
 }
-// ROM archives: any daytona*.zip in these places (prepare verifies every member by hash)
+// ROM inputs: every file in these folders, and one level of subfolders, whatever it is named.
+// prepare finds each required ROM by size and CRC32 (then SHA-256) inside ZIPs or as a loose file.
+// A USB drive's top level is only searched for .zip files.
 static std::vector<std::string> find_roms(){
-  std::vector<std::string> out;
+  std::vector<std::string> out; const size_t cap=200;
   std::string rr=RP("/roms"), tr=std::string(TITLE_DIR)+"/roms";
-  const char* dirs[]={tr.c_str(),rr.c_str(),"/data/roms","/mnt/usb0","/mnt/usb1","/mnt/usb0/roms","/mnt/usb1/roms"};
-  for(const char* d: dirs){ if(DIR* dp=opendir(d)){ while(dirent* e=readdir(dp)){ std::string n=e->d_name; std::string l=n; for(auto& c:l)c=(char)tolower(c);
-        if(l.size()>4&&l.compare(0,7,"daytona")==0&&l.compare(l.size()-4,4,".zip")==0&&out.size()<8)out.push_back(std::string(d)+"/"+n);} closedir(dp);} }
+  auto lower=[](std::string s){for(auto& c:s)c=(char)tolower((unsigned char)c);return s;};
+  auto add_dir=[&](const std::string& d,bool zips_only,int depth,auto& self)->void{
+    DIR* dp=opendir(d.c_str()); if(!dp)return;
+    std::vector<std::string> names; while(dirent* e=readdir(dp)){std::string n=e->d_name; if(n!="."&&n!=".."&&n[0]!='.')names.push_back(n);} closedir(dp);
+    std::sort(names.begin(),names.end());
+    for(auto& n:names){ if(out.size()>=cap)return; std::string p=d+"/"+n, l=lower(n);
+      if(is_dir(p)){ if(depth>0)self(p,zips_only,depth-1,self); continue; }
+      if(l=="put-roms-here.txt")continue;
+      if(zips_only&&!(l.size()>4&&l.compare(l.size()-4,4,".zip")==0))continue;
+      if(std::find(out.begin(),out.end(),p)==out.end())out.push_back(p); } };
+  for(const std::string& d:{tr,rr,std::string("/data/roms"),std::string("/mnt/usb0/roms"),std::string("/mnt/usb1/roms")}) add_dir(d,false,1,add_dir);
+  for(const char* d:{"/mnt/usb0","/mnt/usb1"}) add_dir(d,true,0,add_dir);
   return out;
+}
+// The ROM screen: prepare's report, cut down to the ROMs that are missing or wrong.
+static void show_rom_report(const std::string& path){
+  std::vector<std::string> lines=read_lines(path.c_str()); std::string list; int ok=0,bad=0;
+  for(auto& l:lines){ char kind[16]={0},name[64]={0},want[16]={0},got[32]={0};
+    int n=std::sscanf(l.c_str(),"%15s %63s %15s %31s",kind,name,want,got); if(n<2)continue; std::string k=kind;
+    if(k=="OK"){ok++;continue;}
+    if(k=="SKIP"){logf("ROM_%s\n",l.c_str());continue;}
+    logf("ROM_%s\n",l.c_str()); bad++; char row[160];
+    if(k=="MISSING") std::snprintf(row,sizeof row,"%s\tmissing (CRC %s)",name,want);
+    else if(k=="WRONG"&&std::strncmp(got,"size-",5)==0) std::snprintf(row,sizeof row,"%s\twrong size (%s bytes)",name,got+5);
+    else if(k=="WRONG") std::snprintf(row,sizeof row,"%s\twrong CRC %s, need %s",name,got,want);
+    else std::snprintf(row,sizeof row,"%s\tbad dump (CRC %s matches, data differs)",name,want);
+    list+=row; list+="\n"; }
+  char head[160]; std::snprintf(head,sizeof head,"%d of %d ROMs found. These are missing or wrong:",ok,ok+bad);
+  progress_message_only(1); progress_detail(head); progress_list(list.c_str());
 }
 static int run_generators(){
   std::string w=g_root+"/work";
@@ -187,10 +215,13 @@ static int run_generators(){
   std::vector<std::string> roms=find_roms();
   for(auto& r:roms)logf("ROM_FOUND %s\n",r.c_str());
   const std::string tr=std::string(TITLE_DIR)+"/roms";
-  if(roms.empty()){logf("ROM_MISSING put daytona.zip and daytona93.zip in %s\n",tr.c_str());progress_message_only(1);progress_detail(("Put daytona.zip and daytona93.zip in "+tr).c_str());return 10;}
+  if(roms.empty()){logf("ROM_MISSING put the Daytona USA ROMs in %s\n",tr.c_str());progress_message_only(1);progress_detail(("Put your Daytona USA ROM zips (daytona.zip and daytona93.zip) in "+tr).c_str());return 10;}
   progress_stage("Checking your ROMs",B_GEN,B_GEN+0.02,1);
-  double t=now(); std::vector<std::string> a={"prepare",w+"/prepared/daytona93.zip"}; for(auto& r:roms)a.push_back(r);
-  int rc=invoke(d08_prepare_main,a); logf("PREPARE rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 11;
+  const std::string report=w+"/rom-report.txt";
+  double t=now(); std::vector<std::string> a={"prepare","--report",report,w+"/prepared/daytona93.zip"}; for(auto& r:roms)a.push_back(r);
+  int rc=invoke(d08_prepare_main,a); logf("PREPARE rc=%d seconds=%.2f\n",rc,now()-t);
+  if(rc==2){show_rom_report(report);return 16;}
+  if(rc!=0)return 11;
   logf("PREPARED_ZIP sha256=%s\n",file_sha256((w+"/prepared/daytona93.zip").c_str()).c_str());
   progress_stage("Reading the ROMs",B_GEN+0.02,B_GEN+0.11,5.6); t=now(); rc=invoke(d08_import_main,{"m2import",w+"/prepared/daytona93.zip",w+"/daytona93"}); logf("IMPORT rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 12;
   progress_stage("Translating the geometry processor",B_GEN+0.11,B_GEN+0.115,0.1); t=now(); rc=invoke(d08_tgp_main,{"m2tgprecomp",w+"/daytona93/tgp_program.bin",w+"/tgp_gen.cpp"}); logf("TGP rc=%d seconds=%.2f\n",rc,now()-t); if(rc!=0)return 13;
@@ -407,7 +438,7 @@ int main(int,char**){
     "chunk_012.cpp","chunk_005.cpp","chunk_011.cpp","chunk_016.cpp","chunk_017.cpp","chunk_010.cpp","chunk_001.cpp",
     "chunk_004.cpp","chunk_009.cpp","chunk_003.cpp","chunk_007.cpp","chunk_002.cpp","chunk_014.cpp","gen_table.cpp"};
   { double tg=now(); int grc=run_generators(); logf("GENERATE rc=%d seconds=%.2f\n",grc,now()-tg);
-    if(grc!=0){ if(grc==10) progress_finish(0,"No Daytona ROMs found"); else fail_screen("Could not prepare the ROMs",grc); if(log_fd>=0)fsync(log_fd); progress_wait_x(600); sceSystemServiceLoadExec("exit",nullptr); for(;;)sceKernelUsleep(100000);} }
+    if(grc!=0){ if(grc==10) progress_finish(0,"No Daytona ROMs found"); else if(grc==16) progress_finish(0,"Some ROMs are missing or wrong"); else fail_screen("Could not prepare the ROMs",grc); if(log_fd>=0)fsync(log_fd); progress_wait_x(600); sceSystemServiceLoadExec("exit",nullptr); for(;;)sceKernelUsleep(100000);} }
   logf("START threads=%d files=%zu\n",threads,files.size());
   progress_stage("Compiling the game",B_CC,B_LINK,27); progress_note("This only needs to be done once"); progress_detail("0 of 26 files compiled");
   double t0=now();
