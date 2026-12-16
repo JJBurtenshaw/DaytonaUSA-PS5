@@ -94,7 +94,7 @@ inline void level_bar(Pixels& p,unsigned x,unsigned y,unsigned percent){
 inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning){
  using daytona_polish::Page;constexpr uint32_t bg=0xff101b2d,white=0xfff2f5fa,accent=0xff245e9d,dim=0xffadbfda;
  p.fill(bg);rect(p,0,0,width,7,0xffe12e38);text(p,32,24,"DAYTONA USA",5,white);
- const char* rows[13]{};unsigned count=0;char steer[40],vol[40],music[40],effects[40],res[40],output[40],filter[40],active[48];
+ const char* rows[14]{};unsigned count=0;char steer[40],dz[40],vol[40],music[40],effects[40],res[40],output[40],filter[40],active[48];
  const bool settings=m.page()==Page::settings;
  if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);rows[0]="RESUME GAME";rows[1]="SETTINGS";rows[2]="CREDITS";rows[3]="EXIT GAME";count=4;}
  else if(m.page()==Page::credits){
@@ -106,11 +106,11 @@ inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::S
   text(p,32,278,"THANKS TO THE HOMEBREW COMMUNITY",2,white);
   text(p,32,307,"INDEPENDENT HOMEBREW PROJECT",2,dim);
  }
- else if(settings){text(p,32,65,"SETTINGS",3,dim);std::snprintf(steer,sizeof steer,"STEERING: %u%%",s.sensitivity);std::snprintf(vol,sizeof vol,"MAIN VOLUME: %u%%",s.volume);std::snprintf(music,sizeof music,"MUSIC: %u%%",s.music);std::snprintf(effects,sizeof effects,"SOUND FX: %u%%",s.effects);rows[0]=steer;rows[1]="Widescreen (3D)";rows[2]="Wide background (2D)";rows[3]="Stretch to fill screen";rows[4]=vol;rows[5]=music;rows[6]=effects;rows[7]="MUTE";std::snprintf(res,sizeof res,"INTERNAL RESOLUTION: %uX",s.scale);rows[8]=res;std::snprintf(output,sizeof output,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");rows[9]=output;std::snprintf(filter,sizeof filter,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");rows[10]=filter;rows[11]="RESET DEFAULTS";rows[12]="BACK";count=13;std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,322,active,2,dim);}
+ else if(settings){text(p,32,65,"SETTINGS",3,dim);std::snprintf(steer,sizeof steer,"STEERING: %u%%",s.sensitivity);std::snprintf(vol,sizeof vol,"MAIN VOLUME: %u%%",s.volume);std::snprintf(music,sizeof music,"MUSIC: %u%%",s.music);std::snprintf(effects,sizeof effects,"SOUND FX: %u%%",s.effects);std::snprintf(dz,sizeof dz,"STEERING DEAD ZONE: %u%%",s.deadzone);rows[0]=steer;rows[1]=dz;rows[2]="Widescreen (3D)";rows[3]="Wide background (2D)";rows[4]="Stretch to fill screen";rows[5]=vol;rows[6]=music;rows[7]=effects;rows[8]="MUTE";std::snprintf(res,sizeof res,"INTERNAL RESOLUTION: %uX",s.scale);rows[9]=res;std::snprintf(output,sizeof output,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");rows[10]=output;std::snprintf(filter,sizeof filter,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");rows[11]=filter;rows[12]="RESET DEFAULTS";rows[13]="BACK";count=14;std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,323,active,2,dim);}
  else {text(p,32,65,m.page()==Page::exit_confirm?"EXIT GAME?":"RESET SETTINGS?",3,dim);text(p,32,140,"X CONFIRM / O CANCEL",3,white);}
- for(unsigned i=0;i<count;++i){unsigned y=(settings?86:95)+i*(settings?18:36);if(i==m.row())rect(p,24,y-2,448,settings?18:30,accent);text(p,32,y,rows[i],3,white);
-  if(settings&&(i==1||i==2||i==3||i==7)){bool on=i==1?s.widescreen_3d:i==2?s.wide_background_2d:i==3?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}
-  if(settings&&i>=4&&i<=6)level_bar(p,368,y+4,i==4?s.volume:i==5?s.music:s.effects);}
+ for(unsigned i=0;i<count;++i){unsigned y=(settings?84:95)+i*(settings?17:36);if(i==m.row())rect(p,24,y-1,448,settings?17:30,accent);text(p,32,y,rows[i],3,white);
+  if(settings&&(i==2||i==3||i==4||i==8)){bool on=i==2?s.widescreen_3d:i==3?s.wide_background_2d:i==4?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}
+  if(settings&&i>=5&&i<=7)level_bar(p,368,y+4,i==5?s.volume:i==6?s.music:s.effects);}
  if(load_warning)text(p,32,336,"SETTINGS INVALID - USING DEFAULTS",2,0xffffc060);
  text(p,32,352,m.page()==Page::credits?"X / O BACK":"DPAD MOVE / X SELECT / O BACK",2,dim);
 }

@@ -241,11 +241,11 @@ static int assemble_title(){
   struct Pin{const char* rel; const char* src; const char* sha;};
   const std::string R=g_root;
   const Pin pins[]={
-    {"eboot.bin",nullptr,"7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c"},
+    {"eboot.bin",nullptr,"da0c0b5b3468458937d0e5aa38749db3ae36c9024935c64a5ae356ba145c6f62"},
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json",nullptr,"765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
+    {"sce_sys/param.json",nullptr,"84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530"},
     {"sce_sys/pic0.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds",nullptr,"82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   auto source=[&](const std::string& rel)->std::string{
@@ -283,9 +283,11 @@ static int assemble_title(){
 
 // Title mode: the builder is the game's own title. Once the game is built and verified,
 // swap the game's eboot.bin in for the builder's, so the same icon launches the game.
-static const char* PIN_ZEROED_ELF="713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5";
-static const char* PIN_EBOOT="7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
+static const char* PIN_ZEROED_ELF="ce2be756ffe2947c81e958a706d0887886fa1245f9696432567c1e2fa60aae70";
+static const char* PIN_EBOOT="da0c0b5b3468458937d0e5aa38749db3ae36c9024935c64a5ae356ba145c6f62";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
 static const char* PIN_LIBC_GAME="8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88";  // signed; decrypts to the reference 7e82ce9a
+static const char* PIN_PARAM_BUILDER="b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164";  // 1.0's param.json: what the builder runs with
+static const char* PIN_PARAM_GAME="84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530";     // the game's, with the 4.50 sound fix
 static const char* PIN_ROM="a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82";
 // The converted eboot ends with a module-version table (after the "eboot.elf" PATH record).
 // Current loaders reject the game when it is present, so zero it before signing, as the
@@ -325,7 +327,7 @@ static int install_in_place(){
   const Pin fixed[]={
     {"sce_module/libc.prx","e6ff45d16adf687855cc3b33b0c8a4132b6504360b221e0a34c7e99fb3ba0036"},  // signed shim: what the builder itself runs with
     {"sce_sys/icon0.png","662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json","765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
+    {"sce_sys/param.json",PIN_PARAM_BUILDER},
     {"sce_sys/pic0.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   for(auto& p:fixed){ std::string h=file_sha256((T+"/"+p.rel).c_str()); if(h!=p.sha){logf("SWAP_TITLE_FILE_BAD %s %s\n",p.rel,h.c_str()); return 41;} }
@@ -357,6 +359,13 @@ static int install_in_place(){
   if(rename(lc.c_str(),lc_old.c_str())!=0||rename(lc_new.c_str(),lc.c_str())!=0){logf("SWAP_LIBC_FAILED errno=%d\n",errno); if(!exists(lc)) rename(lc_old.c_str(),lc.c_str()); return 50;}
   if(file_sha256(lc.c_str())!=PIN_LIBC_GAME){logf("SWAP_LIBC_VERIFY_FAILED\n");return 51;}
   unlink(lc_old.c_str());
+  // The game gets its own param.json (the firmware 4.50 sound fix). The builder keeps
+  // running with 1.0's: the game's smaller flexible-memory budget (298 MiB) is too small
+  // for the builder's 64 MiB thread stacks, and pthread_create fails with EAGAIN.
+  const std::string pj=T+"/sce_sys/param.json", pj_new=T+"/sce_sys/param.json.new";
+  if(!copy_file(RP("/param-game.json"),pj_new)||file_sha256(pj_new.c_str())!=PIN_PARAM_GAME){logf("SWAP_STAGE_PARAM_FAILED\n");unlink(pj_new.c_str());return 52;}
+  if(rename(pj_new.c_str(),pj.c_str())!=0){logf("SWAP_PARAM_FAILED errno=%d\n",errno);unlink(pj_new.c_str());return 53;}
+  if(file_sha256(pj.c_str())!=PIN_PARAM_GAME){logf("SWAP_PARAM_VERIFY_FAILED\n");return 54;}
   logf("SWAP %s GAME_INSTALLED_EXACT\n",T.c_str());
   return finish_title_layout();
 }
@@ -407,7 +416,7 @@ static int verify_installed(){
   const Pin pins[]={
     {"eboot.bin",PIN_EBOOT},{"sce_module/libc.prx",PIN_LIBC_GAME},{"roms/daytona93.zip",PIN_ROM},
     {"sce_sys/icon0.png","662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
-    {"sce_sys/param.json","765ba47b614dccf5f85141eef06ef4d5f192dd9c414bdc93fce7586be81d6961"},
+    {"sce_sys/param.json",PIN_PARAM_GAME},
     {"sce_sys/pic0.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"},
     {"sce_sys/pic1.dds","82454031c0f20b3d00b5c222101819aac6167d7f821e73ce51a9284346e1464c"}};
   int bad=0;
@@ -421,12 +430,28 @@ static int verify_installed(){
 }
 int main(int,char**){
   { struct stat st{}; if(stat(TITLE_DIR "/builder/link.rsp",&st)==0){ g_root=TITLE_DIR "/builder"; g_title_mode=true; } }
-  logf("DAYTONA BUILDER 1.1.0-beta1 root=%s\n",g_root.c_str());
-  { int pr=progress_start("Daytona USA for PS5 - 1.1.0 beta 1"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
+  logf("DAYTONA BUILDER 1.1.0-beta3 root=%s\n",g_root.c_str());
+  { int pr=progress_start("Daytona USA for PS5 - 1.1.0 beta 3"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
   // clang and lld print their errors to stderr: keep them
   if(std::freopen(g_title_mode? "/data/daytona-build-stderr.txt" : RP("/stderr.txt").c_str(),"w",stderr)) setvbuf(stderr,nullptr,_IONBF,0);
   install_fault();
   std::string outdir=g_root+"/out"; mkdir(outdir.c_str(),0777);
+  // An FTP upload that keeps the PC's file modes (lftp mirror -R, for example) can leave the
+  // title read-only to this app. Try to open it up first. That only works on what this app
+  // owns: what the FTP server wrote belongs to root and refuses chmod (EPERM). Then check
+  // every folder the build writes to, and if one still refuses, say how to fix it.
+  if(g_title_mode){
+    chmod_tree(TITLE_DIR); logf("PERMS_FIX chmod_failures=%d\n",fix_fail); fix_fail=0;
+    std::string bad;
+    for(const std::string& d:{outdir,std::string(TITLE_DIR),std::string(TITLE_DIR)+"/roms",std::string(TITLE_DIR)+"/sce_module",g_root}){
+      std::string probe=d+"/.write-test"; int fd=open(probe.c_str(),O_WRONLY|O_CREAT|O_TRUNC,0666);
+      if(fd<0){ logf("NOT_WRITABLE %s errno=%d\n",d.c_str(),errno); if(bad.empty())bad=d; } else { close(fd); unlink(probe.c_str()); } }
+    if(!bad.empty()){
+      progress_message_only(1);
+      progress_detail("The FTP upload left this folder read-only. Run chmod -R 777 /data/homebrew/PPSA98638 over FTP, then start again.");
+      progress_finish(0,"Can't write to the PPSA98638 folder");
+      if(log_fd>=0)fsync(log_fd); progress_wait_x(600); sceSystemServiceLoadExec("exit",nullptr); for(;;)sceKernelUsleep(100000); }
+  }
   for(const char* f:{"/link.rsp","/native-convert.args","/native-sign.args"})
     if(!relocate_file(RP(f),RP("/out")+f)) logf("RELOCATE_FAILED %s\n",f);
   int threads=6;
@@ -465,7 +490,7 @@ int main(int,char**){
       std::vector<std::function<void()>> cj{[&]{crc=run_native_tool(RP("/out/native-convert.args").c_str());}}; run_big_stack(cj); t3=now();
       logf("CONVERT rc=%d seconds=%.2f eboot_elf_sha256=%s\n",crc,t3-t2,file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       if(crc==0){
-        if(file_sha256(RP("/out/eboot.elf").c_str())!="55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19"){logf("CONVERT_UNEXPECTED\n");crc=60;}
+        if(file_sha256(RP("/out/eboot.elf").c_str())!="9781727de13543bc1c3d5ba79cb985d243e4747fbb4d7de8447b561b77d0cab9"){logf("CONVERT_UNEXPECTED\n");crc=60;}
         else if(!zero_version_table(RP("/out/eboot.elf"))){logf("ZERO_TABLE_FAILED\n");crc=61;}
         else logf("ZERO_TABLE eboot_elf_sha256=%s\n",file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       }

@@ -50,9 +50,9 @@ public:
         return K::none;
     }
     void suppress_held(){release_.block(pad_.held);test_hold_.reset();}
-    template<class Inputs> Inputs map(unsigned sensitivity) {
+    template<class Inputs> Inputs map(unsigned sensitivity, unsigned deadzone=8) {
         Sample s{};s.connected=connected_;
-        if(quit_ || !s.connected){test_hold_.reset();release_.filter(0);return mapping_.map<Inputs>(Sample{},sensitivity);}
+        if(quit_ || !s.connected){test_hold_.reset();release_.filter(0);return mapping_.map<Inputs>(Sample{},sensitivity,deadzone);}
         const auto& p=pad_;
         const uint32_t held=release_.filter(p.held),pressed=release_.edges(p.pressed);
         s.steer=p.axes[SDL_CONTROLLER_AXIS_LEFTX];
@@ -67,7 +67,7 @@ public:
         s.view4=bit(held,SDL_CONTROLLER_BUTTON_Y);
         s.up_edge=bit(pressed,SDL_CONTROLLER_BUTTON_RIGHTSHOULDER);
         s.down_edge=bit(pressed,SDL_CONTROLLER_BUTTON_LEFTSHOULDER);
-        return mapping_.map<Inputs>(s,sensitivity);
+        return mapping_.map<Inputs>(s,sensitivity,deadzone);
     }
 };
 }

@@ -11,10 +11,10 @@ This guide lists what each part is built from and the commands used. The build r
 ```
 sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
                  zlib1g-dev python3 curl unzip zip xz-utils
-builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta1
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta3
 ```
 
-For 1.1.0-beta1 the builder `eboot.bin` comes out as `fb4d15edbc76a1b7ac961cac9dec93569cb504e3df33fc79633cb44c53032328` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
+For 1.1.0-beta3 the builder `eboot.bin` comes out as `209c4ffaf262249b5d136da59647032ef8cb913955c9090eab40a8dc6404f2ee` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
 
 The first run takes several hours, almost all of it cross-building LLVM; later runs reuse that work (in `~/daytona-build`, or `--work DIR`). The zip is written to `~/daytona-build/out/`. The builder is linked with the same linker script, libc wrappers and startup objects as the game, from the kit's `link.rsp` (see `builder/make-builder-rsp.py`).
 
@@ -127,9 +127,9 @@ The builder checks these on the console and refuses to install on a mismatch:
 
 | File | SHA-256 |
 | --- | --- |
-| Game `eboot.elf` after convert | `55fe18c37c1dfc1aa9db54b1764f4e4bd14eb14fc57ead2b4c822734acffaa19` |
-| Game `eboot.elf` after zeroing the version table | `713091cb2c4576f1a45f5f7972a8ede0258121facbe996c2cf52e3bba6ebc1b5` |
-| Game `eboot.bin` (built on the PS5) | `7846c9df9842ed8255f1f63455e1f285c23b426c1eb9aed838db49ce1f17493c` |
+| Game `eboot.elf` after convert | `9781727de13543bc1c3d5ba79cb985d243e4747fbb4d7de8447b561b77d0cab9` |
+| Game `eboot.elf` after zeroing the version table | `ce2be756ffe2947c81e958a706d0887886fa1245f9696432567c1e2fa60aae70` |
+| Game `eboot.bin` (built on the PS5) | `da0c0b5b3468458937d0e5aa38749db3ae36c9024935c64a5ae356ba145c6f62` |
 | Game `sce_module/libc.prx` | `8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88` |
 
 ## Permissions
