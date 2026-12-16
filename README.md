@@ -25,8 +25,8 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 - **Widescreen**, with the original 4:3 presentation still available.
 - All three courses: Beginner, Advanced and Expert.
 - Native stereo audio, including the FM and PCM sound.
-- DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity.
-- In-game pause and settings menu.
+- DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity and steering dead zone.
+- In-game pause and settings menu, with Main, Music and Sound FX volume.
 - Settings and arcade EEPROM data are saved between sessions.
 - Free Play.
 
@@ -40,7 +40,7 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 
 ## What you need
 
-- A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40).
+- A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40; sound also works on 4.50 from 1.1.0).
 - An FTP server on the PS5 (or ShadowMountPlus's file manager) to copy files.
 - The MAME ROM sets `daytona.zip` and `daytona93.zip`. The builder finds each ROM by its CRC32 and SHA-256, so the zip and file names don't matter, and loose ROM files or extra zips are fine too.
 
@@ -60,6 +60,7 @@ The build only runs once. Afterwards the same icon starts the game directly. You
 | Problem | Fix |
 | --- | --- |
 | "No Daytona ROMs found" | Put both ROM zips in `/data/homebrew/PPSA98638/roms/` and start again. |
+| "Can't write to the PPSA98638 folder" | Your FTP upload copied read-only file modes. Set the folder to 777 (`chmod -R 777 /data/homebrew/PPSA98638`) and start again. |
 | "Some ROMs are missing or wrong" | The screen lists each ROM that wasn't found, with the CRC32 it needs, and any file that has the right name but the wrong CRC or size. Add the missing ROMs (usually from the parent set `daytona.zip`, or a different dump) and start again. The full list is also in `/data/daytona-build-log.txt`. |
 | "Can't start the game or app" (CE-107750-0) | Make sure `eboot.bin` and `sce_module/libc.prx` have permission 777 (execute bit set). Some FTP clients upload as 644. The builder sets this itself after a build. |
 

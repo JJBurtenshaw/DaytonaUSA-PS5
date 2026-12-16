@@ -7,7 +7,7 @@
 # so the script takes it from the 1.0 installer zip and swaps in the rebuilt frontend.
 # No ROM data is used or produced.
 #
-#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.1.0-beta3]
+#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.1.0]
 #
 # The first run takes several hours, almost all of it building LLVM. Later runs reuse
 # that work: delete DIR/stamps to start again. Needs these Ubuntu packages:
@@ -18,7 +18,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$HOME/daytona-build"
 BASE_ZIP=""
-VERSION="1.1.0-beta3"
+VERSION="1.1.0"
 JOBS="$(nproc)"
 while [ $# -gt 0 ]; do
   case "$1" in

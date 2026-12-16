@@ -430,8 +430,8 @@ static int verify_installed(){
 }
 int main(int,char**){
   { struct stat st{}; if(stat(TITLE_DIR "/builder/link.rsp",&st)==0){ g_root=TITLE_DIR "/builder"; g_title_mode=true; } }
-  logf("DAYTONA BUILDER 1.1.0-beta3 root=%s\n",g_root.c_str());
-  { int pr=progress_start("Daytona USA for PS5 - 1.1.0 beta 3"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
+  logf("DAYTONA BUILDER 1.1.0 root=%s\n",g_root.c_str());
+  { int pr=progress_start("Daytona USA for PS5 - 1.1.0"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
   // clang and lld print their errors to stderr: keep them
   if(std::freopen(g_title_mode? "/data/daytona-build-stderr.txt" : RP("/stderr.txt").c_str(),"w",stderr)) setvbuf(stderr,nullptr,_IONBF,0);
   install_fault();

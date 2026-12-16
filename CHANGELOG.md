@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.1.0-beta3 (test build, not for public release)
+## 1.1.0
 
 ### Added
 
@@ -9,14 +9,14 @@
 
 ### Fixed
 
-- **Sound broken on firmware 4.50** ([#3](https://github.com/JJBurtenshaw/DaytonaUSA-PS5/issues/3)). The game's `sce_sys/param.json` sets `attribute3` to `171966544` (0x0A400050). Everything else is as in 1.0. Fix found and narrowed down to this one value on a launch PS5 on 4.50 by [marco79cgn](https://github.com/marco79cgn). (Betas 1 and 2 shipped the whole backport file, with a 298 MiB memory budget and other fields the fix doesn't need.)
+- **Sound broken on firmware 4.50** ([#3](https://github.com/JJBurtenshaw/DaytonaUSA-PS5/issues/3)). The game's `sce_sys/param.json` sets `attribute3` to `171966544` (0x0A400050). Everything else is as in 1.0. Fix found and narrowed down to this one value on a launch PS5 on 4.50 by [marco79cgn](https://github.com/marco79cgn). 
 
   If you already installed 1.0, you can apply the fix without rebuilding: set `"attribute3": 171966544` in `/data/homebrew/PPSA98638/sce_sys/param.json`, or copy the new file over it, and start the game again.
 
 ### Changed
 
-- The builder shows "1.1.0 beta 3" in its title and writes `DAYTONA BUILDER 1.1.0-beta3` at the top of the build log.
-- The builder runs with 1.0's `param.json` and installs the game's new one (`builder/param-game.json`) when the build succeeds. In beta 1 the builder ran under the new file's 298 MiB flexible-memory budget, and creating its compile threads failed (EAGAIN, "Could not prepare the ROMs (code 14)").
+- The builder shows "1.1.0" in its title and writes `DAYTONA BUILDER 1.1.0` at the top of the build log.
+- The builder runs with 1.0's `param.json` and installs the game's new one (`builder/param-game.json`) when the build succeeds. Under a larger param.json's 298 MiB flexible-memory budget the builder can't create its compile threads.
 - On start, the builder opens up its folder's permissions as far as the PS5 allows. If a folder is still read-only (for example after an FTP upload that copied the PC's file modes), it says so and how to fix it, instead of failing with code 11.
 - `builder/build-installer.sh` rebuilds the whole installer (PS5 clang and LLD, the builder, the frontend) with one command. See `docs/BUILDING.md`.
 - **ROMs are matched by content, not by name.** The builder now finds each of the 30 required ROMs by size, CRC32 and SHA-256 across every zip and loose file in `roms/` (and one level of subfolders), whatever the files are called. Current MAME sets that split the files between `daytona93.zip` and the parent `daytona.zip`, renamed zips, and folders inside zips all work.
