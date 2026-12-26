@@ -156,11 +156,11 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
   r.elapsed=clock.sample(SDL_GetTicks());daytona_runtime::Clock paused(SDL_GetTicks());
   ++r.pauses;audio.pause();menu.enter();const auto before=settings;
   if(!menu_pixels)menu_pixels=std::make_unique<daytona_menu_bitmap::Pixels>();
-  auto wheel_status=[&]{return !settings.wheel?0:wheel.state().connected?2:1;};auto force_status=[&]{return unsigned(wheel.force());};
+  auto wheel_status=[&]{const auto s=wheel.state();return !settings.wheel?0:s.connected?2:s.waiting?3:1;};auto force_status=[&]{return unsigned(wheel.force());};
   auto shown=std::pair{wheel_status(),force_status()};
   auto redraw=[&](){
    shown={wheel_status(),force_status()};
-   constexpr const char* wheels[]={"WHEEL: NOT USED","WHEEL: NOT FOUND - PRESS ITS PS BUTTON","WHEEL: CONNECTED"};
+   constexpr const char* wheels[]={"WHEEL: NOT USED","WHEEL: PRESS ITS PS BUTTON AND TURN IT","WHEEL: CONNECTED","WHEEL: FOUND - TURN IT A LITTLE"};
    constexpr const char* forces[]={"FORCE FEEDBACK: NOT RUNNING","FORCE FEEDBACK: READY","FORCE FEEDBACK: NOT AVAILABLE"};
    daytona_menu_bitmap::draw(*menu_pixels,menu,settings,settings_warning,wheels[shown.first],forces[shown.second]);require(show_menu(submit_context,menu_pixels->data(),menu_pixels->size())==0,"MENU PRESENT FAILED");fp_probe::normalize();checked();};
   redraw();bool exit=false;

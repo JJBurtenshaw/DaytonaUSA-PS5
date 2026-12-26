@@ -22,6 +22,7 @@ inline uint32_t buttons(uint32_t raw){
 constexpr uint32_t raw_l2=0x0100, raw_r2=0x0200; // the wheel's own L2 and R2 floor the brake and the gas
 struct State {
  bool connected=false;
+ bool waiting=false;     // on the console, but no data yet: it may want turning first
  float angle=0;          // degrees, left negative
  float gas=0, brake=0;   // 0..1
  uint32_t buttons=0;     // btn_*

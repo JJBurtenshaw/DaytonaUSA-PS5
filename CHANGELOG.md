@@ -1,11 +1,11 @@
 # Changelog
 
-## 1.2 beta 4 (test build, not for public release)
+## 1.2.0
 
 ### Added
 
-- **Logitech G29 steering wheel** (its switch on PS4). It is found by itself, before or during the game, and steers as well as the DualSense: 270 degrees lock to lock at full resolution, without the stick's dead zone and sensitivity. The pedals are analogue, the paddles shift, Cross, Circle, Square and Triangle are the four view buttons, Options is START, and L3 or R3 opens the pause menu. Pushing the DualSense's stick more than half way takes the steering over; turning the wheel takes it back.
-- **Force feedback** on the wheel, from the commands the game sends its cabinet's drive board: centring, the pull of a crash or a wall, and the shake of rough ground. It is sent to the wheel over USB, which has **not been confirmed to work from an app on a PS5 yet**. The wheel's RPM lights come on for a second when it does.
+- **Logitech G29 steering wheel** (its switch on PS4/PS5). Press its PS button, sign in and turn it a little; the game then finds it by itself, before or during a race. It steers as well as the DualSense: 270 degrees lock to lock at full resolution, without the stick's dead zone and sensitivity. The pedals are analogue, the paddles shift, Cross, Circle, Square and Triangle are the four view buttons, Options is START, and L3 or R3 opens the pause menu. Pushing the DualSense's stick more than half way takes the steering over; turning the wheel takes it back.
+- **Force feedback** on the wheel, from the commands the game sends its cabinet's drive board: centring, the pull of a crash or a wall, and the shake of rough ground. It is sent to the wheel over USB, and the wheel's RPM lights come on for a second when it starts. Confirmed on a console.
 - Wheel settings in the pause menu, under Settings, Controls: use the wheel or not, rotation (180 to 900 degrees), force feedback strength (0 to 100%, 70% by default), reverse force, and whether the wheel was found and takes force feedback.
 - `daytona-wheel-last.txt` in the game's folder logs what the console said about the wheel, for bug reports.
 
@@ -13,9 +13,7 @@
 
 - **The settings menu is split into Graphics, Sound and Controls.** Controls has the stick's sensitivity (which was called Steering), its dead zone and the wheel's settings. Reset Defaults still resets everything.
 - Settings move to format v7 (22 bytes). Older settings files load with the wheel's defaults.
-- The game's pins move to `dee95d8a8572affb62637a95f8774cd82dc81430f11972f1a8c3de567cd6e51d` (signed), `937fae701c2a2e30f4b14b5decb1710beb83f8459385e84b5d8df6cc4f0e147d` (converted) and `d17050b3af46c7411b44c695c853464b9a8c9d0b90323b7a39d3014cabee69de` (version table zeroed), with the frontend `main.o` `68941ec9ba12579f4b18178996434f8e4ab083d443c1ae6e281b746575f3b501`.
-- Beta 1 stopped with "Install step failed (code 42)": its builder still checked the finished game against 1.1.0's hash in one place. Fixed in beta 2.
-- Beta 3 said "wheel not found" on a console with a G29 plugged in: the wheel's port opened, with nothing on it. Beta 4 keeps the port open and reads it twice a second instead of opening it afresh every 5 seconds, says to press the wheel's PS button, and logs more. Not confirmed on a console yet.
+- The game's pins move to `65406289dccd80acc767a0ba550d2aecf49ab8659e92fc788dc1441b37b7152d` (signed), `6fac883f9a9f2c022a7e82e60c9aaf4eda4e07ddea7366c25009f9793779efd6` (converted) and `0d5921af2d1675422ce219e805fcb09e42529f0ae47916eed893b6a4bdb952bc` (version table zeroed), with the frontend `main.o` `21a22ef1ad25b03ceff7609a0e7197f88bc2c11cb53ab3cd46927c05b544f6f6`.
 - `builder/repin-builder.py` makes an installer for a frontend-only change without rebuilding LLVM.
 
 ## 1.1.0

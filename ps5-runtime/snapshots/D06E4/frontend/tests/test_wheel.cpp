@@ -31,7 +31,7 @@ Uint32 SDL_GetTicks(void){return pad.ticks;}
 namespace ps5 {void update_input(){} bool next_event(SDL_Event&){return false;} bool input_initialized(){return true;}}
 
 // ---- fake libScePad ----
-static struct {std::mutex m;int cls=0,parsed=6;bool connected=false,stale=false;float angle=0;uint16_t gas=65535,brake=65535;uint32_t buttons=0;int opens=0,closes=0;} con;
+static struct {std::mutex m;int cls=0,parsed=6;bool connected=false,stale=false,valid=true;float angle=0;uint16_t gas=65535,brake=65535;uint32_t buttons=0;int opens=0,closes=0;} con;
 extern "C" {
 int sceUserServiceGetLoginUserIdList(int ids[4]){ids[0]=0x1000;return 0;}
 int scePadOpen(int,int type,int,const void*){std::lock_guard g(con.m);++con.opens;con.stale=false;return type==2?7:-1;}
@@ -39,7 +39,7 @@ int scePadGetHandle(int,int,int){return 7;}
 int scePadClose(int){std::lock_guard g(con.m);++con.closes;return 0;}
 int scePadGetControllerInformation(int,void* i){std::lock_guard g(con.m);std::memcpy(static_cast<char*>(i)+0x10,&con.cls,4);return 0;}
 int scePadReadState(int,void* d){std::lock_guard g(con.m);std::memcpy(d,&con.buttons,4);static_cast<char*>(d)[0x4c]=con.connected&&!con.stale;return 0;}
-int scePadDeviceClassParseData(int,const void*,void* o){std::lock_guard g(con.m);char* p=static_cast<char*>(o);p[0]=char(con.parsed);p[4]=1;std::memcpy(p+8,&con.angle,4);std::memcpy(p+0xe,&con.gas,2);std::memcpy(p+0x10,&con.brake,2);return 0;}
+int scePadDeviceClassParseData(int,const void*,void* o){std::lock_guard g(con.m);char* p=static_cast<char*>(o);p[0]=char(con.parsed);p[4]=con.valid;std::memcpy(p+8,&con.angle,4);std::memcpy(p+0xe,&con.gas,2);std::memcpy(p+0x10,&con.brake,2);return 0;}
 }
 // The fake USB device (fake/ps5_wheel_usb.hpp) records what it is sent.
 static void nap(unsigned ms){usleep(ms*1000);}
@@ -167,6 +167,9 @@ static void test_thread(){
  // Another device on the port is not a wheel.
  {std::lock_guard g(con.m);con.connected=false;}nap(8000);{std::lock_guard g(con.m);con.connected=true;con.cls=con.parsed=8;}
  nap(1000);CHECK(!w.state().connected);{std::lock_guard g(con.m);con.cls=6;}nap(1200);CHECK(w.state().connected);
+ // Signed in but not turned yet: the port is kept until there is data.
+ int opens;{std::lock_guard g(con.m);con.valid=false;opens=con.opens;}nap(6500);CHECK(!w.state().connected&&w.state().waiting);
+ {std::lock_guard g(con.m);CHECK(con.opens==opens);con.valid=true;}nap(50);CHECK(w.state().connected&&!w.state().waiting);
  for(int i=0;i<10;++i){w.drive(b);nap(16);}
  w.stop();{std::lock_guard g(con.m);CHECK(con.opens==con.closes);}CHECK(!ps5::wheel::shared.running);CHECK(last("force")==0);CHECK(last("spring")==20);{std::lock_guard g(fake.m);CHECK(!fake.open);}
 }

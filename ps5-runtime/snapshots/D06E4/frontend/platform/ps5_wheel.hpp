@@ -1,5 +1,5 @@
 #pragma once
-// A Logitech G29 racing wheel (switch on PS4), read through libScePad's special
+// A Logitech G29 racing wheel (switch on PS4/PS5), read through libScePad's special
 // port on its own thread, with force feedback over USB (ps5_wheel_usb.hpp).
 //
 // How the console reports the wheel (the special port, the device class, the
@@ -108,7 +108,7 @@ inline void wait_ms(unsigned ms){for(unsigned t=0;t<ms && !shared.stop;t+=20)usl
 
 // Looks for the wheel on every signed-in user's special port. The console gives a
 // user that port before there is a wheel on it (device class 0), and the wheel shows
-// up there once its PS button is pressed and a user picked. So the ports are kept
+// up there once its PS button is pressed, a user picked and the wheel turned a little. So the ports are kept
 // open and read between looks, as VIVR does, and opened afresh now and then, which
 // is how Supermodel-PS5 found the wheel.
 class Finder {
@@ -141,9 +141,9 @@ class Finder {
    p.seen=now;
    if(now.open)log("no special port (0x%08x)",now.open);
    else log("special port: device class %d, connected %d, data class %d (read 0x%08x, information 0x%08x)%s",now.cls,now.connected,now.parsed,now.read,now.info,
-            wheel?": the wheel":now.connected?": not a wheel":": nothing on it, press the wheel's PS button and pick the user");
+            wheel?": the wheel":now.connected?": not a wheel":": nothing on it, press the wheel's PS button, pick the user and turn it a little");
   }
-  if(!wheel && (p.handle<0 || now.read!=0 || now_ms()-p.opened>=reopen_ms))close(p);
+  if(!wheel && (p.handle<0 || now.read!=0 || (now.cls!=class_wheel && now_ms()-p.opened>=reopen_ms)))close(p);
   return wheel;
  }
 public:
@@ -177,10 +177,11 @@ inline void* run(void*){
    alignas(16) uint8_t data[0x400]{},parsed[0x40]{};
    const int err=scePadReadState(h,data);
    if(err!=0){log("reading the wheel failed (0x%08x), looking again",unsigned(err));break;}
-   State s;s.connected=data[0x4c] && scePadDeviceClassParseData(h,data,parsed)==0 && parsed[4];
-   if(s.connected!=was){was=s.connected;log("wheel %s",was?"connected":"disconnected");}
+   State s;const bool there=data[0x4c];s.connected=there && scePadDeviceClassParseData(h,data,parsed)==0 && parsed[4];
+   if(s.connected!=was){was=s.connected;log("wheel %s",was?"connected":there?"has no data":"disconnected");}
+   if(there)seen_at=now_ms();s.waiting=there && !s.connected;
    if(s.connected){
-    seen_at=now_ms();uint32_t raw;uint16_t g,b;
+    uint32_t raw;uint16_t g,b;
     std::memcpy(&raw,data,sizeof raw);std::memcpy(&s.angle,parsed+8,sizeof s.angle);
     std::memcpy(&g,parsed+0x0e,sizeof g);std::memcpy(&b,parsed+0x10,sizeof b);
     if(!(s.angle>=-2000.0f && s.angle<=2000.0f))s.angle=0;

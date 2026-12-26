@@ -1,4 +1,4 @@
-// Force feedback on a Logitech G29 (switch on PS4), sent straight to the wheel
+// Force feedback on a Logitech G29 (switch on PS4/PS5), sent straight to the wheel
 // over FreeBSD's usbfs. Copied from Supermodel-PS5 (Src/OSD/PS5/PS5WheelUsb.c,
 // PR 27) with the logging callback and the namespace changed.
 //
@@ -9,6 +9,9 @@
 // HID interface's interrupt OUT endpoint with 0x30 before them. VIVR's usbfs
 // use follows OmniPad-PS5 (diegobarbosaa/OmniPad-PS5, src/usb_hotplug.c).
 // The console's own driver keeps the wheel and its input: nothing is detached.
+//
+// Confirmed on a console from this app with a G29 whose switch has one PS4/PS5
+// position (output report 2 of 47 bytes); VIVR's was on PS4 (report 5).
 //
 // Called from the wheel's thread only.
 #pragma once
@@ -33,7 +36,7 @@ static LogFn g_log = nullptr;
 #define WUSB_LOG(...) do { if (g_log) g_log(__VA_ARGS__); } while (0)
 
 #define WUSB_VENDOR 0x046d  /* Logitech */
-#define WUSB_PRODUCT 0xc260 /* G29 Driving Force Racing Wheel, switch on PS4 */
+#define WUSB_PRODUCT 0xc260 /* G29 Driving Force Racing Wheel, switch on PS4 or PS4/PS5 */
 #define WUSB_PREFIX 0x30    /* byte 0 of every command packet (VIVR) */
 #define WUSB_TIMEOUT_MS 100
 
@@ -167,7 +170,7 @@ static void describe(void)
   }
   WUSB_LOG("force feedback: %s, interrupt OUT %#04x, output report %d of %d bytes (%s)", g_wusb.path,
          g_wusb.ep_out, out_id, g_wusb.out_bytes,
-         out_id == 5 ? "switch on PS4" : out_id == 2 ? "switch on PS5: untested, set it to PS4" : "?");
+         out_id == 5 ? "PS4 mode" : out_id == 2 ? "PS4/PS5 mode" : "unknown mode");
 }
 
 /* usbfs on the node, with the interrupt OUT endpoint at index 0 */

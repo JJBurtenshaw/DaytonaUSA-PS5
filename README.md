@@ -41,7 +41,9 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 
 ### Steering wheel
 
-Set the switch on a **Logitech G29** to **PS4**, plug it into the PS5 and let it finish its calibration spin. Then **press the wheel's PS button** and pick your user if the console asks: until then the PS5 doesn't give the wheel to a game. The game finds it by itself, and the DualSense keeps working beside it.
+1. Set the switch on a **Logitech G29** to **PS4/PS5** (or **PS4**, if yours has a separate position for it), plug it into the PS5 and let it finish its calibration spin.
+2. **Press the wheel's PS button** and sign in as your user. Until then the PS5 doesn't give the wheel to a game.
+3. **Turn the wheel a little.** The game finds it by itself, before or during a race, and its RPM lights come on for a second. The DualSense keeps working beside it.
 
 | On the wheel | In the game |
 | --- | --- |
@@ -51,7 +53,7 @@ Set the switch on a **Logitech G29** to **PS4**, plug it into the PS5 and let it
 | Options | START |
 | L3 or R3 | Pause menu |
 
-**Settings > Controls** in the pause menu sets the rotation (270 degrees lock to lock by default) and the force feedback, and shows whether the wheel was found. Force feedback hasn't been confirmed on a console yet. If the wheel pulls the wrong way, turn on **Reverse force**. Don't run the WheelPad payload at the same time: it takes the wheel over and shows it as a DualSense.
+**Settings > Controls** in the pause menu sets the rotation (270 degrees lock to lock by default) and the force feedback, and shows whether the wheel was found. If the wheel pulls the wrong way, turn on **Reverse force**. Don't run the WheelPad payload at the same time: it takes the wheel over and shows it as a DualSense.
 
 ## What you need
 
@@ -74,6 +76,7 @@ The build only runs once. Afterwards the same icon starts the game directly. You
 
 | Problem | Fix |
 | --- | --- |
+| The G29 isn't found | Press the wheel's PS button, sign in, turn the wheel a little and wait about 10 seconds. Check that its switch isn't on PC. If it still isn't found, `daytona-wheel-last.txt` in `/data/homebrew/PPSA98638/` says what the console reported. |
 | "No Daytona ROMs found" | Put both ROM zips in `/data/homebrew/PPSA98638/roms/` and start again. |
 | "Can't write to the PPSA98638 folder" | Your FTP upload copied read-only file modes. Set the folder to 777 (`chmod -R 777 /data/homebrew/PPSA98638`) and start again. |
 | "Some ROMs are missing or wrong" | The screen lists each ROM that wasn't found, with the CRC32 it needs, and any file that has the right name but the wrong CRC or size. Add the missing ROMs (usually from the parent set `daytona.zip`, or a different dump) and start again. The full list is also in `/data/daytona-build-log.txt`. |

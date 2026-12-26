@@ -241,7 +241,7 @@ static int assemble_title(){
   struct Pin{const char* rel; const char* src; const char* sha;};
   const std::string R=g_root;
   const Pin pins[]={
-    {"eboot.bin",nullptr,"dee95d8a8572affb62637a95f8774cd82dc81430f11972f1a8c3de567cd6e51d"},
+    {"eboot.bin",nullptr,"65406289dccd80acc767a0ba550d2aecf49ab8659e92fc788dc1441b37b7152d"},
     {"roms/daytona93.zip",nullptr,"a4d52932ca015b505f419a4b3d9ede0c7a4df91735d4ec2f1f0e0b3b7b25ef82"},
     {"sce_module/libc.prx",nullptr,"7e82ce9a4259d0db815e7e734ed49afd7bd4aaf33beaefa968ba6d1ff8a8b315"},
     {"sce_sys/icon0.png",nullptr,"662bbc21c216826be8d6d3781bb454c96f3410b67c8c405088dd405b1ad2cc60"},
@@ -283,8 +283,8 @@ static int assemble_title(){
 
 // Title mode: the builder is the game's own title. Once the game is built and verified,
 // swap the game's eboot.bin in for the builder's, so the same icon launches the game.
-static const char* PIN_ZEROED_ELF="d17050b3af46c7411b44c695c853464b9a8c9d0b90323b7a39d3014cabee69de";
-static const char* PIN_EBOOT="dee95d8a8572affb62637a95f8774cd82dc81430f11972f1a8c3de567cd6e51d";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
+static const char* PIN_ZEROED_ELF="0d5921af2d1675422ce219e805fcb09e42529f0ae47916eed893b6a4bdb952bc";
+static const char* PIN_EBOOT="65406289dccd80acc767a0ba550d2aecf49ab8659e92fc788dc1441b37b7152d";  // signed after zeroing; an FTP download decrypts it back to PIN_ZEROED_ELF
 static const char* PIN_LIBC_GAME="8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88";  // signed; decrypts to the reference 7e82ce9a
 static const char* PIN_PARAM_BUILDER="b93916e68b79403d5d97f7245e8d0319f017513c140de21851e23b9a99af3164";  // 1.0's param.json: what the builder runs with
 static const char* PIN_PARAM_GAME="84eda2ef4669977477c85d48bc02851a1f47cfee957c2720506e39628302b530";     // the game's, with the 4.50 sound fix
@@ -430,8 +430,8 @@ static int verify_installed(){
 }
 int main(int,char**){
   { struct stat st{}; if(stat(TITLE_DIR "/builder/link.rsp",&st)==0){ g_root=TITLE_DIR "/builder"; g_title_mode=true; } }
-  logf("DAYTONA BUILDER 1.2b4 root=%s\n",g_root.c_str());
-  { int pr=progress_start("Daytona USA for PS5 - 1.2b4"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
+  logf("DAYTONA BUILDER 1.2.0 root=%s\n",g_root.c_str());
+  { int pr=progress_start("Daytona USA for PS5 - 1.2.0"); progress_set_total(56); if(pr!=0) logf("PROGRESS_SCREEN_FAILED rc=%d\n",pr); }
   // clang and lld print their errors to stderr: keep them
   if(std::freopen(g_title_mode? "/data/daytona-build-stderr.txt" : RP("/stderr.txt").c_str(),"w",stderr)) setvbuf(stderr,nullptr,_IONBF,0);
   install_fault();
@@ -490,7 +490,7 @@ int main(int,char**){
       std::vector<std::function<void()>> cj{[&]{crc=run_native_tool(RP("/out/native-convert.args").c_str());}}; run_big_stack(cj); t3=now();
       logf("CONVERT rc=%d seconds=%.2f eboot_elf_sha256=%s\n",crc,t3-t2,file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       if(crc==0){
-        if(file_sha256(RP("/out/eboot.elf").c_str())!="937fae701c2a2e30f4b14b5decb1710beb83f8459385e84b5d8df6cc4f0e147d"){logf("CONVERT_UNEXPECTED\n");crc=60;}
+        if(file_sha256(RP("/out/eboot.elf").c_str())!="6fac883f9a9f2c022a7e82e60c9aaf4eda4e07ddea7366c25009f9793779efd6"){logf("CONVERT_UNEXPECTED\n");crc=60;}
         else if(!zero_version_table(RP("/out/eboot.elf"))){logf("ZERO_TABLE_FAILED\n");crc=61;}
         else logf("ZERO_TABLE eboot_elf_sha256=%s\n",file_sha256(RP("/out/eboot.elf").c_str()).c_str());
       }
