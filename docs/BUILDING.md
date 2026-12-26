@@ -11,10 +11,10 @@ This guide lists what each part is built from and the commands used. The build r
 ```
 sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
                  zlib1g-dev python3 curl unzip zip xz-utils
-builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.1.0-beta3
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.2.0
 ```
 
-For 1.1.0-beta3 the builder `eboot.bin` comes out as `209c4ffaf262249b5d136da59647032ef8cb913955c9090eab40a8dc6404f2ee` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
+For 1.1.0 the builder `eboot.bin` comes out as `1d61e5c40ec9c531b3d9ec9471fb8e841cd431b6967c63b3a7db7cbb1a55ec70` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
 
 The first run takes several hours, almost all of it cross-building LLVM; later runs reuse that work (in `~/daytona-build`, or `--work DIR`). The zip is written to `~/daytona-build/out/`. The builder is linked with the same linker script, libc wrappers and startup objects as the game, from the kit's `link.rsp` (see `builder/make-builder-rsp.py`).
 
@@ -111,6 +111,10 @@ clang++-18 -target x86_64-sie-ps5 -fvisibility-nodllstorageclass=default -isysro
 
 A change to the frontend changes the game's `eboot.bin`, so its pins in `builder/src/builder-main.cpp` (and the table below) must move with it. They can be worked out off the console: link the kit with the builder's `link.rsp` using stock LLD 21.1.8 and a set of console-compiled `out/*.o`, run `ps5-native-tool link` with `native-convert.args`, zero the version table after the `eboot.elf` PATH record, then `ps5-native-tool self --sign` with `native-sign.args`. Done with the 1.0 kit, this gives exactly the 1.0 pins.
 
+When only the frontend changed, `builder/repin-builder.py` puts the new `main.o` and pins into the last released installer in seconds, with no LLVM build. 1.2.0 was made that way from 1.1.0.
+
+The racing wheel has host tests, which run it against a fake libScePad and USB device: `ps5-runtime/snapshots/D06E4/frontend/tests/run.sh <SDL2 include folder>`.
+
 ## 5. libc.prx
 
 `sce_module/libc.prx` is built by `third_party/ps5-native-tool/libc_builder.cpp`. For the release, its SDK version table is zeroed and the module is then signed:
@@ -127,9 +131,9 @@ The builder checks these on the console and refuses to install on a mismatch:
 
 | File | SHA-256 |
 | --- | --- |
-| Game `eboot.elf` after convert | `9781727de13543bc1c3d5ba79cb985d243e4747fbb4d7de8447b561b77d0cab9` |
-| Game `eboot.elf` after zeroing the version table | `ce2be756ffe2947c81e958a706d0887886fa1245f9696432567c1e2fa60aae70` |
-| Game `eboot.bin` (built on the PS5) | `da0c0b5b3468458937d0e5aa38749db3ae36c9024935c64a5ae356ba145c6f62` |
+| Game `eboot.elf` after convert | `6fac883f9a9f2c022a7e82e60c9aaf4eda4e07ddea7366c25009f9793779efd6` |
+| Game `eboot.elf` after zeroing the version table | `0d5921af2d1675422ce219e805fcb09e42529f0ae47916eed893b6a4bdb952bc` |
+| Game `eboot.bin` (built on the PS5) | `65406289dccd80acc767a0ba550d2aecf49ab8659e92fc788dc1441b37b7152d` |
 | Game `sce_module/libc.prx` | `8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88` |
 
 ## Permissions

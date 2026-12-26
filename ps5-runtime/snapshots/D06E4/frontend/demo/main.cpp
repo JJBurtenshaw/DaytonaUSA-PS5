@@ -7,6 +7,7 @@
 #include "daytona_nv.hpp"
 #include "../daytona_fp.hpp"
 #include "ps5_platform.hpp"
+#include "../platform/ps5_wheel.hpp"
 #include "daytona_vulkan_capture.hpp"
 #include "daytona_vulkan_consumer.h"
 #include "frame_packet.hpp"
@@ -132,6 +133,12 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
  require(ps5::mark_vulkan_frame_presented(),"FIRST VULKAN PRESENTATION NOT ACKNOWLEDGED");
  begin(r,"INPUT");require(ps5::initialize_input(),"NATIVE CONTROLLER INITIALIZATION FAILED");
  daytona_input::Session controls;
+ // A racing wheel, if there is one. It has its own thread, and the game goes on without it.
+ ps5::wheel::Wheel wheel;rt::DriveBoard drive_board;
+ auto apply_wheel=[&](){wheel.configure(settings.wheel!=0,settings.wheel_range,settings.wheel_force,settings.wheel_invert!=0);};
+ apply_wheel();wheel.start();
+ // The force feedback commands the game sent its drive board in the last frame.
+ auto drive_wheel=[&](){for(const auto c:io.drive_commands)drive_board.command(c);io.drive_commands.clear();if(controls.wheel_steers())wheel.drive(drive_board);};
  begin(r,"AUDIO");auto mixer=std::make_unique<daytona_audio::Mixer>();
  ps5::audio::NativeStream audio;
  require(audio.initialize(48000,2,ps5::audio::Limits{512,9216,12000}),"NATIVE AUDIO INITIALIZATION FAILED");
@@ -149,16 +156,23 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
   r.elapsed=clock.sample(SDL_GetTicks());daytona_runtime::Clock paused(SDL_GetTicks());
   ++r.pauses;audio.pause();menu.enter();const auto before=settings;
   if(!menu_pixels)menu_pixels=std::make_unique<daytona_menu_bitmap::Pixels>();
-  auto redraw=[&](){daytona_menu_bitmap::draw(*menu_pixels,menu,settings,settings_warning);require(show_menu(submit_context,menu_pixels->data(),menu_pixels->size())==0,"MENU PRESENT FAILED");fp_probe::normalize();checked();};
+  auto wheel_status=[&]{const auto s=wheel.state();return !settings.wheel?0:s.connected?2:s.waiting?3:1;};auto force_status=[&]{return unsigned(wheel.force());};
+  auto shown=std::pair{wheel_status(),force_status()};
+  auto redraw=[&](){
+   shown={wheel_status(),force_status()};
+   constexpr const char* wheels[]={"WHEEL: NOT USED","WHEEL: PRESS ITS PS BUTTON AND TURN IT","WHEEL: CONNECTED","WHEEL: FOUND - TURN IT A LITTLE"};
+   constexpr const char* forces[]={"FORCE FEEDBACK: NOT RUNNING","FORCE FEEDBACK: READY","FORCE FEEDBACK: NOT AVAILABLE"};
+   daytona_menu_bitmap::draw(*menu_pixels,menu,settings,settings_warning,wheels[shown.first],forces[shown.second]);require(show_menu(submit_context,menu_pixels->data(),menu_pixels->size())==0,"MENU PRESENT FAILED");fp_probe::normalize();checked();};
   redraw();bool exit=false;
   while(menu.page()!=Page::closed){
-   SDL_Delay(10);controls.poll();paused.sample(SDL_GetTicks());
+   SDL_Delay(10);controls.poll(wheel.state());paused.sample(SDL_GetTicks());
    if(controls.quit_requested()){exit=true;break;}
    const auto page=menu.page();const auto row=menu.row();const auto old=settings;
    const auto action=menu.key(controls.menu_key(),settings);
+   if(old!=settings)apply_wheel();
    if(action==Action::exit){exit=true;break;}
    if(action==Action::resume)break;
-   if(page!=menu.page()||row!=menu.row()||old!=settings)redraw();
+   if(page!=menu.page()||row!=menu.row()||old!=settings||(page==Page::controls&&shown!=std::pair{wheel_status(),force_status()}))redraw();
   }
   if(!exit && (before.widescreen_3d!=settings.widescreen_3d || before.wide_background_2d!=settings.wide_background_2d || before.stretch_to_fill!=settings.stretch_to_fill || before.scale!=settings.scale)){apply_display();++r.display_changes;}
   if(before!=settings){require(daytona_polish::save(settings_path,settings),"SETTINGS SAVE FAILED");++r.settings_saves;settings_warning=false;}
@@ -175,10 +189,11 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
 #endif
   for(uint64_t i=1;;++i){
    if(i>1){
-    controls.poll();if(controls.quit_requested())break;
-    if(controls.pause_edge()){if(!pause_session())break;controls.poll();if(controls.quit_requested())break;}
-    const auto inputs=controls.map<rt::Inputs>(settings.sensitivity,settings.deadzone);
+    controls.poll(wheel.state());if(controls.quit_requested())break;
+    if(controls.pause_edge()){if(!pause_session())break;controls.poll(wheel.state());if(controls.quit_requested())break;}
+    const auto inputs=controls.map<rt::Inputs>(settings.sensitivity,settings.deadzone,settings.wheel_range);
     fp_probe::normalize();game.run_frame(inputs);require(ieee(),"IEEE CONTROL STATE CHANGED IN FRAME");
+    drive_wheel();
    }
    require(game.frames()==i && game.screen_width()==daytona_polish::logical_width(settings),"UNEXPECTED FRAME COUNT OR WIDTH");
 #if defined(M2_AUDIO_BUFFER_REUSE) && M2_AUDIO_BUFFER_REUSE

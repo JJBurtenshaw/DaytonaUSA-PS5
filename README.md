@@ -25,8 +25,9 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 - **Widescreen**, with the original 4:3 presentation still available.
 - All three courses: Beginner, Advanced and Expert.
 - Native stereo audio, including the FM and PCM sound.
-- DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity.
-- In-game pause and settings menu.
+- DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity and steering dead zone.
+- **Logitech G29 steering wheel** with pedals, paddles and force feedback (see below).
+- In-game pause and settings menu, with Graphics, Sound and Controls sections.
 - Settings and arcade EEPROM data are saved between sessions.
 - Free Play.
 
@@ -38,9 +39,25 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 | Wide background (2D) | On |
 | Stretch to fill screen | Off |
 
+### Steering wheel
+
+1. Set the switch on a **Logitech G29** to **PS4/PS5** (or **PS4**, if yours has a separate position for it), plug it into the PS5 and let it finish its calibration spin.
+2. **Press the wheel's PS button** and sign in as your user. Until then the PS5 doesn't give the wheel to a game.
+3. **Turn the wheel a little.** The game finds it by itself, before or during a race, and its RPM lights come on for a second. The DualSense keeps working beside it.
+
+| On the wheel | In the game |
+| --- | --- |
+| Wheel, gas and brake | Steering, gas and brake |
+| Right and left paddle | Gear up and down |
+| Cross, Circle, Square, Triangle | The four view buttons |
+| Options | START |
+| L3 or R3 | Pause menu |
+
+**Settings > Controls** in the pause menu sets the rotation (270 degrees lock to lock by default) and the force feedback, and shows whether the wheel was found. If the wheel pulls the wrong way, turn on **Reverse force**. Don't run the WheelPad payload at the same time: it takes the wheel over and shows it as a DualSense.
+
 ## What you need
 
-- A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40).
+- A PS5 running a jailbreak with **ShadowMountPlus** (tested with 1.7beta12 on firmware 13.40; sound also works on 4.50 from 1.1.0).
 - An FTP server on the PS5 (or ShadowMountPlus's file manager) to copy files.
 - The MAME ROM sets `daytona.zip` and `daytona93.zip`. The builder finds each ROM by its CRC32 and SHA-256, so the zip and file names don't matter, and loose ROM files or extra zips are fine too.
 
@@ -59,7 +76,9 @@ The build only runs once. Afterwards the same icon starts the game directly. You
 
 | Problem | Fix |
 | --- | --- |
+| The G29 isn't found | Press the wheel's PS button, sign in, turn the wheel a little and wait about 10 seconds. Check that its switch isn't on PC. If it still isn't found, `daytona-wheel-last.txt` in `/data/homebrew/PPSA98638/` says what the console reported. |
 | "No Daytona ROMs found" | Put both ROM zips in `/data/homebrew/PPSA98638/roms/` and start again. |
+| "Can't write to the PPSA98638 folder" | Your FTP upload copied read-only file modes. Set the folder to 777 (`chmod -R 777 /data/homebrew/PPSA98638`) and start again. |
 | "Some ROMs are missing or wrong" | The screen lists each ROM that wasn't found, with the CRC32 it needs, and any file that has the right name but the wrong CRC or size. Add the missing ROMs (usually from the parent set `daytona.zip`, or a different dump) and start again. The full list is also in `/data/daytona-build-log.txt`. |
 | "Can't start the game or app" (CE-107750-0) | Make sure `eboot.bin` and `sce_module/libc.prx` have permission 777 (execute bit set). Some FTP clients upload as 644. The builder sets this itself after a build. |
 

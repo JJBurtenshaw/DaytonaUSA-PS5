@@ -17,6 +17,7 @@ Daytona PS5 Recomp is released under GPL-3.0-or-later (see `LICENSE`). It includ
 | zlib 1.3.2 | ROM preparation | zlib | pinned in `ps5-runtime/runtime/dependencies.lock.json` |
 | 7-Zip LZMA SDK (C files) | ROM import | Public domain | `ps5-runtime/host/extern/lzma/` |
 | stb_easy_font | Builder progress text | Public domain / MIT | `builder/src/stb_easy_font.h` |
+| WheelSupport (Shadow1363, https://github.com/Shadow1363/WheelSupport) and VIVR (thenayr, https://github.com/thenayr/vivr) | How the console reports a G29 wheel; VIVR's USB force feedback, which follows OmniPad-PS5 (https://github.com/diegobarbosaa/OmniPad-PS5) | GPL-3.0-or-later (WheelSupport), GPL-3.0 (VIVR) | `ps5-runtime/snapshots/D06E4/frontend/platform/ps5_wheel.hpp`, `ps5_wheel_usb.hpp`, by way of Supermodel-PS5 |
 | OutRunners-PS5 glyphs | Menu font | BSD-3-Clause | `ps5-runtime/snapshots/D06E4/frontend/` |
 
 `sce_module/libc.prx` is built from the ps5-native-tool libc builder (GPL-3.0-or-later). The release copy has its SDK version table zeroed and is then signed; `docs/BUILDING.md` describes that step.

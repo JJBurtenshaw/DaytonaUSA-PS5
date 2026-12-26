@@ -91,12 +91,43 @@ inline void level_bar(Pixels& p,unsigned x,unsigned y,unsigned percent){
  constexpr unsigned w=80,h=7;const unsigned fill=std::min(percent,100u)*w/100;
  rect(p,x,y,w,h,0xff666b73u);rect(p,x,y,fill,h,0xff279c68u);
 }
-inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning){
+inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning,const char* wheel_status="",const char* force_status=""){
  using daytona_polish::Page;constexpr uint32_t bg=0xff101b2d,white=0xfff2f5fa,accent=0xff245e9d,dim=0xffadbfda;
  p.fill(bg);rect(p,0,0,width,7,0xffe12e38);text(p,32,24,"DAYTONA USA",5,white);
- const char* rows[14]{};unsigned count=0;char steer[40],dz[40],vol[40],music[40],effects[40],res[40],output[40],filter[40],active[48];
- const bool settings=m.page()==Page::settings;
- if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);rows[0]="RESUME GAME";rows[1]="SETTINGS";rows[2]="CREDITS";rows[3]="EXIT GAME";count=4;}
+ // One row of a list, with a switch or a level bar at the right.
+ struct Row{char label[40]="";int on=-1,level=-1;};
+ Row rows[7];const unsigned count=daytona_polish::Menu::rows(m.page());
+ const bool section=m.page()==Page::graphics||m.page()==Page::sound||m.page()==Page::controls;
+ auto row=[&](unsigned i,const char* format,auto... args)->Row&{
+  if constexpr(sizeof...(args)==0)std::snprintf(rows[i].label,sizeof rows[i].label,"%s",format);
+  else std::snprintf(rows[i].label,sizeof rows[i].label,format,args...);
+  return rows[i];
+ };
+ if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);row(0,"RESUME GAME");row(1,"SETTINGS");row(2,"CREDITS");row(3,"EXIT GAME");}
+ else if(m.page()==Page::settings){text(p,32,65,"SETTINGS",3,dim);row(0,"GRAPHICS");row(1,"SOUND");row(2,"CONTROLS");row(3,"RESET DEFAULTS");row(4,"BACK");}
+ else if(m.page()==Page::graphics){
+  text(p,32,65,"GRAPHICS",3,dim);
+  row(0,"WIDESCREEN (3D)").on=s.widescreen_3d;row(1,"WIDE BACKGROUND (2D)").on=s.wide_background_2d;row(2,"STRETCH TO FILL SCREEN").on=s.stretch_to_fill;
+  row(3,"INTERNAL RESOLUTION: %uX",s.scale);
+  row(4,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");
+  row(5,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");
+  row(6,"BACK");
+  char active[48];std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,292,active,2,dim);
+ }
+ else if(m.page()==Page::sound){
+  text(p,32,65,"SOUND",3,dim);
+  row(0,"MAIN VOLUME: %u%%",s.volume).level=int(s.volume);row(1,"MUSIC: %u%%",s.music).level=int(s.music);row(2,"SOUND FX: %u%%",s.effects).level=int(s.effects);
+  row(3,"MUTE").on=s.muted!=0;row(4,"BACK");
+ }
+ else if(m.page()==Page::controls){
+  text(p,32,65,"CONTROLS",3,dim);
+  row(0,"STICK SENSITIVITY: %u%%",s.sensitivity);row(1,"STICK DEAD ZONE: %u%%",s.deadzone);
+  row(2,"USE STEERING WHEEL").on=s.wheel!=0;row(3,"WHEEL ROTATION: %u DEGREES",s.wheel_range);
+  (s.wheel_force?row(4,"FORCE FEEDBACK: %u%%",s.wheel_force):row(4,"FORCE FEEDBACK: OFF")).level=int(s.wheel_force);
+  row(5,"REVERSE FORCE").on=s.wheel_invert!=0;row(6,"BACK");
+  text(p,32,278,wheel_status,2,dim);text(p,32,292,force_status,2,dim);
+  text(p,32,308,"X O SQUARE TRIANGLE: VIEWS / PADDLES: GEARS",2,dim);text(p,32,322,"OPTIONS: START / L3 OR R3: PAUSE MENU",2,dim);
+ }
  else if(m.page()==Page::credits){
   text(p,32,65,"CREDITS",3,dim);
   text(p,32,101,"ORIGINAL ARCADE GAME",2,dim);text(p,32,119,"SEGA / AM2",3,white);
@@ -106,11 +137,14 @@ inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::S
   text(p,32,278,"THANKS TO THE HOMEBREW COMMUNITY",2,white);
   text(p,32,307,"INDEPENDENT HOMEBREW PROJECT",2,dim);
  }
- else if(settings){text(p,32,65,"SETTINGS",3,dim);std::snprintf(steer,sizeof steer,"STEERING: %u%%",s.sensitivity);std::snprintf(vol,sizeof vol,"MAIN VOLUME: %u%%",s.volume);std::snprintf(music,sizeof music,"MUSIC: %u%%",s.music);std::snprintf(effects,sizeof effects,"SOUND FX: %u%%",s.effects);std::snprintf(dz,sizeof dz,"STEERING DEAD ZONE: %u%%",s.deadzone);rows[0]=steer;rows[1]=dz;rows[2]="Widescreen (3D)";rows[3]="Wide background (2D)";rows[4]="Stretch to fill screen";rows[5]=vol;rows[6]=music;rows[7]=effects;rows[8]="MUTE";std::snprintf(res,sizeof res,"INTERNAL RESOLUTION: %uX",s.scale);rows[9]=res;std::snprintf(output,sizeof output,"OUTPUT NEXT: %s%s",daytona_polish::output_name(s.output),(m.output_mask()&(1u<<s.output))?"":" (N/A)");rows[10]=output;std::snprintf(filter,sizeof filter,"FILTER: %s%s",s.linear&&m.linear_available()?"LINEAR":"NEAREST",!m.linear_available()?" (LINEAR N/A)":"");rows[11]=filter;rows[12]="RESET DEFAULTS";rows[13]="BACK";count=14;std::snprintf(active,sizeof active,"ACTIVE OUTPUT: %s / RESTART TO APPLY",daytona_polish::output_name(m.active_output()));text(p,32,323,active,2,dim);}
  else {text(p,32,65,m.page()==Page::exit_confirm?"EXIT GAME?":"RESET SETTINGS?",3,dim);text(p,32,140,"X CONFIRM / O CANCEL",3,white);}
- for(unsigned i=0;i<count;++i){unsigned y=(settings?84:95)+i*(settings?17:36);if(i==m.row())rect(p,24,y-1,448,settings?17:30,accent);text(p,32,y,rows[i],3,white);
-  if(settings&&(i==2||i==3||i==4||i==8)){bool on=i==2?s.widescreen_3d:i==3?s.wide_background_2d:i==4?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}
-  if(settings&&i>=5&&i<=7)level_bar(p,368,y+4,i==5?s.volume:i==6?s.music:s.effects);}
+ for(unsigned i=0;i<count;++i){
+  const unsigned y=95+i*(section?25:36);
+  if(i==m.row())rect(p,24,y-5,448,25,accent);
+  text(p,32,y,rows[i].label,3,white);
+  if(rows[i].on>=0)toggle_switch(p,412,y-2,rows[i].on!=0);
+  if(rows[i].level>=0)level_bar(p,380,y+4,unsigned(rows[i].level));
+ }
  if(load_warning)text(p,32,336,"SETTINGS INVALID - USING DEFAULTS",2,0xffffc060);
  text(p,32,352,m.page()==Page::credits?"X / O BACK":"DPAD MOVE / X SELECT / O BACK",2,dim);
 }
