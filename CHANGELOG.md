@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2 beta 1 (test build, not for public release)
+## 1.2 beta 2 (test build, not for public release)
 
 ### Added
 
@@ -13,6 +13,7 @@
 
 - Settings move to format v7 (22 bytes). Older settings files load with the wheel's defaults.
 - The game's pins move to `9cad3f3a0a6dcd9c6daa1fa5b0b509cc512881960ff9df03ec65524364b6216d` (signed), `76deec03cb1770fc4a577c4a259a319658e8015513ed9430e8c30b092c639ead` (converted) and `5054b3f00cd71ca8f0541e4c2c77a480dd00997fd5e92b4ea78bd38a7347270a` (version table zeroed), with the frontend `main.o` `64d97a6dd6aa4e7ec3ac73fb83ebecf3812fdf86b71745b17752fcfd677b8b4f`.
+- Beta 1 stopped with "Install step failed (code 42)": its builder still checked the finished game against 1.1.0's hash in one place. The game itself is the same.
 - `builder/repin-builder.py` makes an installer for a frontend-only change without rebuilding LLVM.
 
 ## 1.1.0

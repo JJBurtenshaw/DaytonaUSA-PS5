@@ -11,7 +11,7 @@ This guide lists what each part is built from and the commands used. The build r
 ```
 sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
                  zlib1g-dev python3 curl unzip zip xz-utils
-builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.2b1
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.2b2
 ```
 
 For 1.1.0 the builder `eboot.bin` comes out as `1d61e5c40ec9c531b3d9ec9471fb8e841cd431b6967c63b3a7db7cbb1a55ec70` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
@@ -111,7 +111,7 @@ clang++-18 -target x86_64-sie-ps5 -fvisibility-nodllstorageclass=default -isysro
 
 A change to the frontend changes the game's `eboot.bin`, so its pins in `builder/src/builder-main.cpp` (and the table below) must move with it. They can be worked out off the console: link the kit with the builder's `link.rsp` using stock LLD 21.1.8 and a set of console-compiled `out/*.o`, run `ps5-native-tool link` with `native-convert.args`, zero the version table after the `eboot.elf` PATH record, then `ps5-native-tool self --sign` with `native-sign.args`. Done with the 1.0 kit, this gives exactly the 1.0 pins.
 
-When only the frontend changed, `builder/repin-builder.py` puts the new `main.o` and pins into the last released installer in seconds, with no LLVM build. 1.2 beta 1 was made that way from 1.1.0.
+When only the frontend changed, `builder/repin-builder.py` puts the new `main.o` and pins into the last released installer in seconds, with no LLVM build. 1.2 beta 2 was made that way from 1.1.0.
 
 The racing wheel has host tests, which run it against a fake libScePad and USB device: `ps5-runtime/snapshots/D06E4/frontend/tests/run.sh <SDL2 include folder>`.
 
