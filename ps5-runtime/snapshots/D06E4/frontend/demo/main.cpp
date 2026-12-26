@@ -160,7 +160,7 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
   auto shown=std::pair{wheel_status(),force_status()};
   auto redraw=[&](){
    shown={wheel_status(),force_status()};
-   constexpr const char* wheels[]={"WHEEL: NOT USED","WHEEL: NOT FOUND (G29, SWITCH ON PS4)","WHEEL: CONNECTED"};
+   constexpr const char* wheels[]={"WHEEL: NOT USED","WHEEL: NOT FOUND - PRESS ITS PS BUTTON","WHEEL: CONNECTED"};
    constexpr const char* forces[]={"FORCE FEEDBACK: NOT RUNNING","FORCE FEEDBACK: READY","FORCE FEEDBACK: NOT AVAILABLE"};
    daytona_menu_bitmap::draw(*menu_pixels,menu,settings,settings_warning,wheels[shown.first],forces[shown.second]);require(show_menu(submit_context,menu_pixels->data(),menu_pixels->size())==0,"MENU PRESENT FAILED");fp_probe::normalize();checked();};
   redraw();bool exit=false;

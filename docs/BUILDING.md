@@ -11,7 +11,7 @@ This guide lists what each part is built from and the commands used. The build r
 ```
 sudo apt install build-essential cmake ninja-build clang-18 llvm-18 lld clang-tools-18 \
                  zlib1g-dev python3 curl unzip zip xz-utils
-builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.2b3
+builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip --version 1.2b4
 ```
 
 For 1.1.0 the builder `eboot.bin` comes out as `1d61e5c40ec9c531b3d9ec9471fb8e841cd431b6967c63b3a7db7cbb1a55ec70` with Ubuntu 24.04's clang 18.1.3 and LLD 18.1.3. A different host linker version may give a different hash, which is fine. What matters is the check on the console: the build log must say `QUALIFIED_MATCH YES`.
@@ -131,9 +131,9 @@ The builder checks these on the console and refuses to install on a mismatch:
 
 | File | SHA-256 |
 | --- | --- |
-| Game `eboot.elf` after convert | `9da6b4f7c66a3f4f458a28a836f7b9c1d484568277d5ff46b0d9d143071aed29` |
-| Game `eboot.elf` after zeroing the version table | `9041201901dd0018e63fbfad06b048859a95a4eca2878ce59883855bbccb0f85` |
-| Game `eboot.bin` (built on the PS5) | `52e0df18db5485544795672ff583a02247520ff32e075f6721bc98df2254e8db` |
+| Game `eboot.elf` after convert | `937fae701c2a2e30f4b14b5decb1710beb83f8459385e84b5d8df6cc4f0e147d` |
+| Game `eboot.elf` after zeroing the version table | `d17050b3af46c7411b44c695c853464b9a8c9d0b90323b7a39d3014cabee69de` |
+| Game `eboot.bin` (built on the PS5) | `dee95d8a8572affb62637a95f8774cd82dc81430f11972f1a8c3de567cd6e51d` |
 | Game `sce_module/libc.prx` | `8a29784545983fffd7428446912711ec4e269672673e2d281612d3dbf4c39e88` |
 
 ## Permissions

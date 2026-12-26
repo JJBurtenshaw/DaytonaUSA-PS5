@@ -106,34 +106,70 @@ inline void publish(const State& s){Guard g;shared.state=s;}
 inline bool wanted(){return shared.enabled && !shared.stop;}
 inline void wait_ms(unsigned ms){for(unsigned t=0;t<ms && !shared.stop;t+=20)usleep(20000);}
 
-// The wheel's handle on the special port of a signed-in user, -1 without one.
-inline int open_wheel(){
- constexpr int special_port=2,class_wheel=6;constexpr unsigned already_open=0x80920004u;
- static int last_class=-2;static unsigned last_error=0; // log changes only: this runs every few seconds
- int ids[4]={-1,-1,-1,-1};
- if(sceUserServiceGetLoginUserIdList(ids)!=0)return -1;
- for(const int id:ids){
-  if(id==-1)continue;
-  bool ours=true;int h=scePadOpen(id,special_port,0,nullptr);
-  if(unsigned(h)==already_open){h=scePadGetHandle(id,special_port,0);ours=false;}
-  if(h<0){if(unsigned(h)!=last_error){last_error=unsigned(h);log("no special port (0x%08x)",unsigned(h));}continue;}
-  alignas(16) uint8_t info[0x100]{};const int err=scePadGetControllerInformation(h,info);
-  int cls=-1;std::memcpy(&cls,info+0x10,sizeof cls);
-  if(err==0 && cls==class_wheel){last_class=-2;log("steering wheel on handle %d",h);return h;}
-  // The class can read 0 at first and 6 on a later look.
-  if(cls!=last_class){last_class=cls;log("special port %d is device class %d (0x%08x), not a wheel",h,cls,unsigned(err));}
-  if(ours)scePadClose(h);
+// Looks for the wheel on every signed-in user's special port. The console gives a
+// user that port before there is a wheel on it (device class 0), and the wheel shows
+// up there once its PS button is pressed and a user picked. So the ports are kept
+// open and read between looks, as VIVR does, and opened afresh now and then, which
+// is how Supermodel-PS5 found the wheel.
+class Finder {
+ static constexpr int special_port=2,class_wheel=6;
+ static constexpr unsigned already_open=0x80920004u,reopen_ms=10000;
+ struct Seen {unsigned open=0,read=0,info=0;int cls=-1,connected=-1,parsed=-1;bool operator==(const Seen&) const=default;};
+ struct Port {int user=-1,handle=-1;bool ours=false;uint64_t opened=0;Seen seen;} ports_[4];
+ int users_error_=0;
+ static void close(Port& p){if(p.handle>=0 && p.ours)scePadClose(p.handle);p.handle=-1;}
+ static bool look(Port& p){
+  Seen now;
+  if(p.handle<0){
+   p.ours=true;p.handle=scePadOpen(p.user,special_port,0,nullptr);
+   if(unsigned(p.handle)==already_open){p.handle=scePadGetHandle(p.user,special_port,0);p.ours=false;}
+   p.opened=now_ms();
+  }
+  bool wheel=false;
+  if(p.handle<0)now.open=unsigned(p.handle);
+  else{
+   alignas(16) uint8_t info[0x100]{},data[0x400]{},parsed[0x40]{};
+   now.read=unsigned(scePadReadState(p.handle,data));
+   now.info=unsigned(scePadGetControllerInformation(p.handle,info));
+   std::memcpy(&now.cls,info+0x10,sizeof now.cls);
+   now.connected=now.read==0 && data[0x4c];
+   // The parsed data has its own device class first.
+   if(now.connected && scePadDeviceClassParseData(p.handle,data,parsed)==0)now.parsed=parsed[0];
+   wheel=now.connected && ((now.info==0 && now.cls==class_wheel) || now.parsed==class_wheel);
+  }
+  if(now!=p.seen){ // changes only: this runs twice a second
+   p.seen=now;
+   if(now.open)log("no special port (0x%08x)",now.open);
+   else log("special port: device class %d, connected %d, data class %d (read 0x%08x, information 0x%08x)%s",now.cls,now.connected,now.parsed,now.read,now.info,
+            wheel?": the wheel":now.connected?": not a wheel":": nothing on it, press the wheel's PS button and pick the user");
+  }
+  if(!wheel && (p.handle<0 || now.read!=0 || now_ms()-p.opened>=reopen_ms))close(p);
+  return wheel;
  }
- return -1;
-}
+public:
+ void close_all(){for(auto& p:ports_)close(p);}
+ // The wheel's handle, now the caller's to close, or -1 without a wheel.
+ int find(){
+  int ids[4]={-1,-1,-1,-1};const int err=sceUserServiceGetLoginUserIdList(ids);
+  if(err!=users_error_){users_error_=err;log("signed-in users: 0x%08x",unsigned(err));}
+  if(err!=0)return -1;
+  for(int i=0;i<4;++i){
+   Port& p=ports_[i];
+   if(p.user!=ids[i]){close(p);p=Port();p.user=ids[i];}
+   if(p.user==-1 || !look(p))continue;
+   const int h=p.handle;p.handle=-1;close_all();return h;
+  }
+  return -1;
+ }
+};
 
 inline void* run(void*){
- log("looking for a wheel");
+ log("looking for a wheel");Finder finder;
  while(!shared.stop){
-  if(!wanted()){wait_ms(100);continue;}
-  const int h=open_wheel();
-  if(h<0){wait_ms(5000);continue;}
-  daytona_wheel::Pedal gas,brake;Feedback feedback;bool was=false;int gear=-1;
+  if(!wanted()){finder.close_all();wait_ms(100);continue;}
+  const int h=finder.find();
+  if(h<0){wait_ms(500);continue;}
+  daytona_wheel::Pedal gas,brake;Feedback feedback;bool was=false;int gear=-1;uint64_t seen_at=now_ms();
   while(wanted()){
    // ScePadData has the buttons first and "connected" at 0x4c. The parsed wheel
    // data has valid at 0x04, the angle in degrees at 0x08, then u16s: gas 0x0e
@@ -144,7 +180,7 @@ inline void* run(void*){
    State s;s.connected=data[0x4c] && scePadDeviceClassParseData(h,data,parsed)==0 && parsed[4];
    if(s.connected!=was){was=s.connected;log("wheel %s",was?"connected":"disconnected");}
    if(s.connected){
-    uint32_t raw;uint16_t g,b;
+    seen_at=now_ms();uint32_t raw;uint16_t g,b;
     std::memcpy(&raw,data,sizeof raw);std::memcpy(&s.angle,parsed+8,sizeof s.angle);
     std::memcpy(&g,parsed+0x0e,sizeof g);std::memcpy(&b,parsed+0x10,sizeof b);
     if(!(s.angle>=-2000.0f && s.angle<=2000.0f))s.angle=0;
@@ -153,7 +189,10 @@ inline void* run(void*){
     s.buttons=daytona_wheel::buttons(raw);
     if(parsed[0x16]!=gear && gear!=-1)log("gear byte 0x%02x",parsed[0x16]); // for shifter support later
     gear=parsed[0x16];
-   }else gas.live=brake.live=false;
+   }else{
+    gas.live=brake.live=false;
+    if(now_ms()-seen_at>=5000){log("no wheel for 5 s, looking again");break;} // it may come back to another user
+   }
    publish(s);
    if(s.connected){
     rt::DriveBoard board;bool live,invert;unsigned range,strength;
@@ -164,7 +203,7 @@ inline void* run(void*){
   }
   publish(State{});feedback.release();scePadClose(h);wait_ms(2000);
  }
- shared.running=false;return nullptr;
+ finder.close_all();shared.running=false;return nullptr;
 }
 
 // Owned by the game session. The thread is made once the pads are up.

@@ -41,7 +41,7 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 
 ### Steering wheel
 
-Set the switch on a **Logitech G29** to **PS4**, plug it into the PS5 and let it finish its calibration spin. The game finds it by itself, and the DualSense keeps working beside it.
+Set the switch on a **Logitech G29** to **PS4**, plug it into the PS5 and let it finish its calibration spin. Then **press the wheel's PS button** and pick your user if the console asks: until then the PS5 doesn't give the wheel to a game. The game finds it by itself, and the DualSense keeps working beside it.
 
 | On the wheel | In the game |
 | --- | --- |

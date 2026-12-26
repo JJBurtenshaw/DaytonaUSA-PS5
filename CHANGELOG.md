@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.2 beta 3 (test build, not for public release)
+## 1.2 beta 4 (test build, not for public release)
 
 ### Added
 
@@ -13,8 +13,9 @@
 
 - **The settings menu is split into Graphics, Sound and Controls.** Controls has the stick's sensitivity (which was called Steering), its dead zone and the wheel's settings. Reset Defaults still resets everything.
 - Settings move to format v7 (22 bytes). Older settings files load with the wheel's defaults.
-- The game's pins move to `52e0df18db5485544795672ff583a02247520ff32e075f6721bc98df2254e8db` (signed), `9da6b4f7c66a3f4f458a28a836f7b9c1d484568277d5ff46b0d9d143071aed29` (converted) and `9041201901dd0018e63fbfad06b048859a95a4eca2878ce59883855bbccb0f85` (version table zeroed), with the frontend `main.o` `a7a7268e811eae1728de7364282292f7e69260629a9a470ecd3c8672f0691322`.
+- The game's pins move to `dee95d8a8572affb62637a95f8774cd82dc81430f11972f1a8c3de567cd6e51d` (signed), `937fae701c2a2e30f4b14b5decb1710beb83f8459385e84b5d8df6cc4f0e147d` (converted) and `d17050b3af46c7411b44c695c853464b9a8c9d0b90323b7a39d3014cabee69de` (version table zeroed), with the frontend `main.o` `68941ec9ba12579f4b18178996434f8e4ab083d443c1ae6e281b746575f3b501`.
 - Beta 1 stopped with "Install step failed (code 42)": its builder still checked the finished game against 1.1.0's hash in one place. Fixed in beta 2.
+- Beta 3 said "wheel not found" on a console with a G29 plugged in: the wheel's port opened, with nothing on it. Beta 4 keeps the port open and reads it twice a second instead of opening it afresh every 5 seconds, says to press the wheel's PS button, and logs more. Not confirmed on a console yet.
 - `builder/repin-builder.py` makes an installer for a frontend-only change without rebuilding LLVM.
 
 ## 1.1.0
