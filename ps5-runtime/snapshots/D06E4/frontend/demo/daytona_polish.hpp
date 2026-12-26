@@ -50,38 +50,67 @@ inline Load load(const std::string& path,Settings& out){errno=0;auto* f=std::fop
 // Single application-thread writer, same-directory replacement; no power-loss durability claim.
 inline bool save(const std::string& path,const Settings& s){Bytes b{};if(!encode(s,b))return false;auto tmp=path+".tmp";auto* f=std::fopen(tmp.c_str(),"wb");if(!f)return false;auto n=std::fwrite(b.data(),1,b.size(),f);int flush=std::fflush(f),close=std::fclose(f);Settings check{};if(n!=b.size()||flush||close||load(tmp,check)!=Load::ok||check!=s){std::remove(tmp.c_str());return false;}if(std::rename(tmp.c_str(),path.c_str())){std::remove(tmp.c_str());return false;}return load(path,check)==Load::ok&&check==s;}
 enum class Key { none, up, down, left, right, accept, cancel };
-enum class Page { closed, pause, settings, wheel, exit_confirm, reset_confirm, credits };
+enum class Page { closed, pause, settings, graphics, sound, controls, exit_confirm, reset_confirm, credits };
 enum class Action { none, resume, exit, changed };
 class Menu {
  Page page_=Page::closed; unsigned row_=0, output_mask_=1, active_output_=0; bool linear_available_=false;
+ void go(Page page,unsigned row=0){page_=page;row_=row;}
 public:
+ // Rows on a page, 0 for the ones without a list.
+ static unsigned rows(Page p){switch(p){case Page::pause:return 4;case Page::settings:case Page::sound:return 5;case Page::graphics:case Page::controls:return 7;default:return 0;}}
  Page page()const{return page_;} unsigned row()const{return row_;}
  void set_display_caps(unsigned mask,unsigned active,bool linear){output_mask_=(mask&15u)|1u;active_output_=active;linear_available_=linear;}
  unsigned output_mask()const{return output_mask_;} unsigned active_output()const{return active_output_;} bool linear_available()const{return linear_available_;}
  void enter(){if(page_==Page::closed){page_=Page::pause;row_=0;}}
  Action key(Key k,Settings& s){
   if(page_==Page::closed)return Action::none;
-  if(page_==Page::exit_confirm){if(k==Key::cancel){page_=Page::pause;row_=4;}else if(k==Key::accept){page_=Page::closed;return Action::exit;}return Action::none;}
-  if(page_==Page::reset_confirm){if(k==Key::cancel){page_=Page::settings;row_=12;}else if(k==Key::accept){page_=Page::settings;row_=12;auto old=s;s=Settings{};return old==s?Action::none:Action::changed;}return Action::none;}
-  if(page_==Page::credits){if(k==Key::cancel||k==Key::accept){page_=Page::pause;row_=3;}return Action::none;}
-  if(page_==Page::pause){if(k==Key::cancel||(k==Key::accept&&row_==0)){page_=Page::closed;return Action::resume;}if(k==Key::up)row_=(row_+4)%5;if(k==Key::down)row_=(row_+1)%5;if(k==Key::accept&&row_==1){page_=Page::settings;row_=0;}else if(k==Key::accept&&row_==2){page_=Page::wheel;row_=0;}else if(k==Key::accept&&row_==3)page_=Page::credits;else if(k==Key::accept&&row_==4)page_=Page::exit_confirm;return Action::none;}
-  if(page_==Page::wheel){
-   if(k==Key::cancel||(k==Key::accept&&row_==4)){page_=Page::pause;row_=2;return Action::none;}
-   if(k==Key::up)row_=(row_+4)%5;if(k==Key::down)row_=(row_+1)%5;if(k!=Key::left&&k!=Key::right&&k!=Key::accept)return Action::none;
-   const auto old=s;const int d=k==Key::left?-1:1;
-   auto flip=[&](unsigned v){return k==Key::accept?v^1u:unsigned(k==Key::right);};
-   switch(row_){case 0:s.wheel=flip(s.wheel);break;case 1:if(k!=Key::accept)s.wheel_range=next_wheel_range(s.wheel_range,d);break;
-   case 2:if(k!=Key::accept)s.wheel_force=unsigned(std::clamp(int(s.wheel_force)+d*10,0,100));break;case 3:s.wheel_invert=flip(s.wheel_invert);break;default:break;}
-   return old==s?Action::none:Action::changed;
+  if(page_==Page::exit_confirm){if(k==Key::cancel)go(Page::pause,3);else if(k==Key::accept){page_=Page::closed;return Action::exit;}return Action::none;}
+  if(page_==Page::reset_confirm){if(k==Key::cancel)go(Page::settings,3);else if(k==Key::accept){go(Page::settings,3);auto old=s;s=Settings{};return old==s?Action::none:Action::changed;}return Action::none;}
+  if(page_==Page::credits){if(k==Key::cancel||k==Key::accept)go(Page::pause,2);return Action::none;}
+  const unsigned count=rows(page_);
+  if(k==Key::up)row_=(row_+count-1)%count;
+  if(k==Key::down)row_=(row_+1)%count;
+  const bool accept=k==Key::accept;
+  if(page_==Page::pause){
+   if(k==Key::cancel||(accept&&row_==0)){page_=Page::closed;return Action::resume;}
+   if(accept)switch(row_){case 1:go(Page::settings);break;case 2:go(Page::credits);break;default:go(Page::exit_confirm);break;}
+   return Action::none;
   }
-  if(k==Key::cancel||(k==Key::accept&&row_==13)){page_=Page::pause;row_=1;return Action::none;}if(k==Key::up)row_=(row_+13)%14;if(k==Key::down)row_=(row_+1)%14;if(k!=Key::left&&k!=Key::right&&k!=Key::accept)return Action::none;
-  auto old=s;int d=k==Key::left?-1:1;
-  auto toggle=[&](bool v){return k==Key::accept?!v:k==Key::right;};
-  switch(row_){case 0:s.sensitivity=unsigned(std::clamp(int(s.sensitivity)+d*10,50,150));break;
-  case 1:if(k!=Key::accept)s.deadzone=next_deadzone(s.deadzone,d);break;
-  case 2:s.widescreen_3d=toggle(s.widescreen_3d);break;case 3:s.wide_background_2d=toggle(s.wide_background_2d);break;case 4:s.stretch_to_fill=toggle(s.stretch_to_fill);break;
-  case 5:s.volume=unsigned(std::clamp(int(s.volume)+d*10,0,100));break;case 6:s.music=unsigned(std::clamp(int(s.music)+d*10,0,100));break;case 7:s.effects=unsigned(std::clamp(int(s.effects)+d*10,0,100));break;case 8:s.muted=toggle(s.muted!=0);break;
-  case 9:s.scale=unsigned(std::clamp(int(s.scale)+d,1,5));break;case 10:s.output=next_output(s.output,d,output_mask_);break;case 11:s.linear=linear_available_?unsigned(std::clamp(int(s.linear)+d,0,1)):0;break;case 12:if(k==Key::accept)page_=Page::reset_confirm;break;default:break;}return old==s?Action::none:Action::changed;
+  // The last row of every settings page is BACK.
+  const bool back=k==Key::cancel||(accept&&row_==count-1);
+  if(page_==Page::settings){
+   if(back)go(Page::pause,1);
+   else if(accept)switch(row_){case 0:go(Page::graphics);break;case 1:go(Page::sound);break;case 2:go(Page::controls);break;default:go(Page::reset_confirm);break;}
+   return Action::none;
+  }
+  if(back){go(Page::settings,page_==Page::graphics?0:page_==Page::sound?1:2);return Action::none;}
+  if(k!=Key::left&&k!=Key::right&&!accept)return Action::none;
+  const auto old=s;const int d=k==Key::left?-1:1;
+  auto toggle=[&](bool v){return accept?!v:k==Key::right;};
+  auto level=[&](unsigned& v){v=unsigned(std::clamp(int(v)+d*10,0,100));};
+  if(page_==Page::graphics)switch(row_){
+   case 0:s.widescreen_3d=toggle(s.widescreen_3d);break;
+   case 1:s.wide_background_2d=toggle(s.wide_background_2d);break;
+   case 2:s.stretch_to_fill=toggle(s.stretch_to_fill);break;
+   case 3:s.scale=unsigned(std::clamp(int(s.scale)+d,1,5));break;
+   case 4:s.output=next_output(s.output,d,output_mask_);break;
+   case 5:s.linear=linear_available_?unsigned(std::clamp(int(s.linear)+d,0,1)):0;break;
+  }
+  else if(page_==Page::sound)switch(row_){
+   case 0:level(s.volume);break;
+   case 1:level(s.music);break;
+   case 2:level(s.effects);break;
+   case 3:s.muted=toggle(s.muted!=0);break;
+  }
+  else switch(row_){
+   case 0:s.sensitivity=unsigned(std::clamp(int(s.sensitivity)+d*10,50,150));break;
+   case 1:if(!accept)s.deadzone=next_deadzone(s.deadzone,d);break;
+   case 2:s.wheel=toggle(s.wheel!=0);break;
+   case 3:if(!accept)s.wheel_range=next_wheel_range(s.wheel_range,d);break;
+   case 4:if(!accept)level(s.wheel_force);break;
+   case 5:s.wheel_invert=toggle(s.wheel_invert!=0);break;
+  }
+  return old==s?Action::none:Action::changed;
  }
 };
 }

@@ -7,7 +7,7 @@
 # so the script takes it from the 1.0 installer zip and swaps in the rebuilt frontend.
 # No ROM data is used or produced.
 #
-#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.2b2]
+#   builder/build-installer.sh --base /path/to/daytona-installer-1.0.zip [--work DIR] [--version 1.2b3]
 #
 # The first run takes several hours, almost all of it building LLVM. Later runs reuse
 # that work: delete DIR/stamps to start again. Needs these Ubuntu packages:
@@ -18,7 +18,7 @@ set -euo pipefail
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$HOME/daytona-build"
 BASE_ZIP=""
-VERSION="1.2b2"
+VERSION="1.2b3"
 JOBS="$(nproc)"
 while [ $# -gt 0 ]; do
   case "$1" in
@@ -196,7 +196,7 @@ clang++-18 -target x86_64-sie-ps5 -fvisibility-nodllstorageclass=default -isysro
   -DM2_AUDIO_BUFFER_REUSE=1 -DM2_CALLBACK_SLOT_REUSE=1 -DM2_RASTER_ORDER_REUSE=1 -DM2_RASTER_SHADE_CACHE=1 \
   -DLITTLEENDIAN=1 -DSOFTFLOAT_FAST_INT64 -DTHREAD_LOCAL=__thread \
   -c "$S/D06E4/frontend/demo/main.cpp" -o "$OBJ/frontend-main.o"
-MAIN_SHA=64d97a6dd6aa4e7ec3ac73fb83ebecf3812fdf86b71745b17752fcfd677b8b4f
+MAIN_SHA=a7a7268e811eae1728de7364282292f7e69260629a9a470ecd3c8672f0691322
 echo "$MAIN_SHA  $OBJ/frontend-main.o" | sha256sum -c --status \
   || { echo "frontend main.o does not match $MAIN_SHA: the game pins in the builder would not match" >&2; exit 1; }
 

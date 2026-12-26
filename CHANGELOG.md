@@ -1,19 +1,20 @@
 # Changelog
 
-## 1.2 beta 2 (test build, not for public release)
+## 1.2 beta 3 (test build, not for public release)
 
 ### Added
 
 - **Logitech G29 steering wheel** (its switch on PS4). It is found by itself, before or during the game, and steers as well as the DualSense: 270 degrees lock to lock at full resolution, without the stick's dead zone and sensitivity. The pedals are analogue, the paddles shift, Cross, Circle, Square and Triangle are the four view buttons, Options is START, and L3 or R3 opens the pause menu. Pushing the DualSense's stick more than half way takes the steering over; turning the wheel takes it back.
 - **Force feedback** on the wheel, from the commands the game sends its cabinet's drive board: centring, the pull of a crash or a wall, and the shake of rough ground. It is sent to the wheel over USB, which has **not been confirmed to work from an app on a PS5 yet**. The wheel's RPM lights come on for a second when it does.
-- **Steering Wheel** page in the pause menu: use the wheel or not, rotation (180 to 900 degrees), force feedback strength (0 to 100%, 70% by default), reverse force, and whether the wheel was found and takes force feedback.
+- Wheel settings in the pause menu, under Settings, Controls: use the wheel or not, rotation (180 to 900 degrees), force feedback strength (0 to 100%, 70% by default), reverse force, and whether the wheel was found and takes force feedback.
 - `daytona-wheel-last.txt` in the game's folder logs what the console said about the wheel, for bug reports.
 
 ### Changed
 
+- **The settings menu is split into Graphics, Sound and Controls.** Controls has the stick's sensitivity (which was called Steering), its dead zone and the wheel's settings. Reset Defaults still resets everything.
 - Settings move to format v7 (22 bytes). Older settings files load with the wheel's defaults.
-- The game's pins move to `9cad3f3a0a6dcd9c6daa1fa5b0b509cc512881960ff9df03ec65524364b6216d` (signed), `76deec03cb1770fc4a577c4a259a319658e8015513ed9430e8c30b092c639ead` (converted) and `5054b3f00cd71ca8f0541e4c2c77a480dd00997fd5e92b4ea78bd38a7347270a` (version table zeroed), with the frontend `main.o` `64d97a6dd6aa4e7ec3ac73fb83ebecf3812fdf86b71745b17752fcfd677b8b4f`.
-- Beta 1 stopped with "Install step failed (code 42)": its builder still checked the finished game against 1.1.0's hash in one place. The game itself is the same.
+- The game's pins move to `52e0df18db5485544795672ff583a02247520ff32e075f6721bc98df2254e8db` (signed), `9da6b4f7c66a3f4f458a28a836f7b9c1d484568277d5ff46b0d9d143071aed29` (converted) and `9041201901dd0018e63fbfad06b048859a95a4eca2878ce59883855bbccb0f85` (version table zeroed), with the frontend `main.o` `a7a7268e811eae1728de7364282292f7e69260629a9a470ecd3c8672f0691322`.
+- Beta 1 stopped with "Install step failed (code 42)": its builder still checked the finished game against 1.1.0's hash in one place. Fixed in beta 2.
 - `builder/repin-builder.py` makes an installer for a frontend-only change without rebuilding LLVM.
 
 ## 1.1.0

@@ -112,15 +112,32 @@ static void test_menu(const char* out){
  Settings s;Menu m;m.enter();auto k=[&](Key key){return m.key(key,s);};
  static daytona_menu_bitmap::Pixels p;
  auto shot=[&](const char* n){if(!out)return;daytona_menu_bitmap::draw(p,m,s,false,"WHEEL: CONNECTED","FORCE FEEDBACK: READY");ppm((std::string(out)+"/"+n).c_str(),p);};
- k(Key::down);k(Key::down);shot("pause.ppm");k(Key::accept);CHECK(m.page()==Page::wheel);
- k(Key::left);CHECK(s.wheel==0);k(Key::accept);CHECK(s.wheel==1);
- k(Key::down);k(Key::right);CHECK(s.wheel_range==300);k(Key::accept);CHECK(s.wheel_range==300);
- k(Key::down);k(Key::left);CHECK(s.wheel_force==60);shot("wheel.ppm");
- k(Key::down);k(Key::accept);CHECK(s.wheel_invert==1);
- k(Key::down);k(Key::accept);CHECK(m.page()==Page::pause&&m.row()==2);
- k(Key::down);k(Key::accept);CHECK(m.page()==Page::credits);k(Key::cancel);CHECK(m.row()==3);
- k(Key::down);k(Key::accept);CHECK(m.page()==Page::exit_confirm);k(Key::cancel);CHECK(m.row()==4);
- k(Key::down);CHECK(m.row()==0);k(Key::up);CHECK(m.row()==4);k(Key::cancel);CHECK(m.page()==Page::closed);
+ auto to=[&](unsigned row){for(int i=0;m.row()!=row&&i<10;++i)k(Key::down);CHECK(m.row()==row);};
+ m.set_display_caps(15,3,true);
+ shot("pause.ppm");to(1);k(Key::accept);CHECK(m.page()==Page::settings&&m.row()==0);shot("settings.ppm");
+ // Graphics
+ k(Key::accept);CHECK(m.page()==Page::graphics);shot("graphics.ppm");
+ k(Key::left);CHECK(!s.widescreen_3d);to(1);k(Key::accept);CHECK(!s.wide_background_2d);to(2);k(Key::right);CHECK(s.stretch_to_fill);
+ to(3);k(Key::left);CHECK(s.scale==4);to(4);k(Key::right);CHECK(s.output==1);to(5);k(Key::right);CHECK(s.linear==1);
+ to(6);k(Key::accept);CHECK(m.page()==Page::settings&&m.row()==0);
+ // Sound
+ to(1);k(Key::accept);CHECK(m.page()==Page::sound);
+ k(Key::left);CHECK(s.volume==90);to(1);k(Key::left);CHECK(s.music==90);to(2);k(Key::left);k(Key::left);CHECK(s.effects==80);to(3);k(Key::accept);CHECK(s.muted==1);shot("sound.ppm");
+ k(Key::cancel);CHECK(m.page()==Page::settings&&m.row()==1);
+ // Controls
+ to(2);k(Key::accept);CHECK(m.page()==Page::controls);
+ k(Key::left);CHECK(s.sensitivity==90);to(1);k(Key::right);CHECK(s.deadzone==10);
+ to(2);k(Key::left);CHECK(s.wheel==0);k(Key::accept);CHECK(s.wheel==1);
+ to(3);k(Key::right);CHECK(s.wheel_range==300);k(Key::accept);CHECK(s.wheel_range==300);
+ to(4);k(Key::left);CHECK(s.wheel_force==60);shot("controls.ppm");
+ to(5);k(Key::accept);CHECK(s.wheel_invert==1);to(6);k(Key::accept);CHECK(m.page()==Page::settings&&m.row()==2);
+ // Reset, and the way out
+ to(3);k(Key::accept);CHECK(m.page()==Page::reset_confirm);k(Key::cancel);CHECK(s.wheel_invert==1&&m.row()==3);
+ k(Key::accept);CHECK(k(Key::accept)==Action::changed&&s==Settings{}&&m.page()==Page::settings);
+ to(4);k(Key::accept);CHECK(m.page()==Page::pause&&m.row()==1);
+ to(2);k(Key::accept);CHECK(m.page()==Page::credits);k(Key::cancel);CHECK(m.row()==2);
+ to(3);k(Key::accept);CHECK(m.page()==Page::exit_confirm);k(Key::cancel);CHECK(m.row()==3);
+ k(Key::down);CHECK(m.row()==0);k(Key::up);CHECK(m.row()==3);CHECK(k(Key::cancel)==Action::resume);CHECK(m.page()==Page::closed);
 }
 static void test_thread(){
  auto& fake=ps5::wheel_usb::fake;

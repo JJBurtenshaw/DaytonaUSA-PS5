@@ -172,7 +172,7 @@ void run(RunReport& r,DaytonaVulkanSubmit submit,DaytonaVulkanMenu show_menu,voi
    if(old!=settings)apply_wheel();
    if(action==Action::exit){exit=true;break;}
    if(action==Action::resume)break;
-   if(page!=menu.page()||row!=menu.row()||old!=settings||(page==Page::wheel&&shown!=std::pair{wheel_status(),force_status()}))redraw();
+   if(page!=menu.page()||row!=menu.row()||old!=settings||(page==Page::controls&&shown!=std::pair{wheel_status(),force_status()}))redraw();
   }
   if(!exit && (before.widescreen_3d!=settings.widescreen_3d || before.wide_background_2d!=settings.wide_background_2d || before.stretch_to_fill!=settings.stretch_to_fill || before.scale!=settings.scale)){apply_display();++r.display_changes;}
   if(before!=settings){require(daytona_polish::save(settings_path,settings),"SETTINGS SAVE FAILED");++r.settings_saves;settings_warning=false;}
