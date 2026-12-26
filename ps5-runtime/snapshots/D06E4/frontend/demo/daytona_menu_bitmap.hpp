@@ -91,12 +91,19 @@ inline void level_bar(Pixels& p,unsigned x,unsigned y,unsigned percent){
  constexpr unsigned w=80,h=7;const unsigned fill=std::min(percent,100u)*w/100;
  rect(p,x,y,w,h,0xff666b73u);rect(p,x,y,fill,h,0xff279c68u);
 }
-inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning){
+inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::Settings& s,bool load_warning,const char* wheel_status="",const char* force_status=""){
  using daytona_polish::Page;constexpr uint32_t bg=0xff101b2d,white=0xfff2f5fa,accent=0xff245e9d,dim=0xffadbfda;
  p.fill(bg);rect(p,0,0,width,7,0xffe12e38);text(p,32,24,"DAYTONA USA",5,white);
  const char* rows[14]{};unsigned count=0;char steer[40],dz[40],vol[40],music[40],effects[40],res[40],output[40],filter[40],active[48];
  const bool settings=m.page()==Page::settings;
- if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);rows[0]="RESUME GAME";rows[1]="SETTINGS";rows[2]="CREDITS";rows[3]="EXIT GAME";count=4;}
+ if(m.page()==Page::pause){text(p,32,65,"PAUSED",3,dim);rows[0]="RESUME GAME";rows[1]="SETTINGS";rows[2]="STEERING WHEEL";rows[3]="CREDITS";rows[4]="EXIT GAME";count=5;}
+ else if(m.page()==Page::wheel){
+  text(p,32,65,"STEERING WHEEL",3,dim);
+  std::snprintf(steer,sizeof steer,"ROTATION: %u DEGREES",s.wheel_range);std::snprintf(vol,sizeof vol,s.wheel_force?"FORCE FEEDBACK: %u%%":"FORCE FEEDBACK: OFF",s.wheel_force);
+  rows[0]="USE WHEEL";rows[1]=steer;rows[2]=vol;rows[3]="REVERSE FORCE";rows[4]="BACK";count=5;
+  text(p,32,278,wheel_status,2,dim);text(p,32,292,force_status,2,dim);
+  text(p,32,308,"X O SQUARE TRIANGLE: VIEWS / PADDLES: GEARS",2,dim);text(p,32,322,"OPTIONS: START / L3 OR R3: THIS MENU",2,dim);
+ }
  else if(m.page()==Page::credits){
   text(p,32,65,"CREDITS",3,dim);
   text(p,32,101,"ORIGINAL ARCADE GAME",2,dim);text(p,32,119,"SEGA / AM2",3,white);
@@ -111,6 +118,7 @@ inline void draw(Pixels& p,const daytona_polish::Menu& m,const daytona_polish::S
  for(unsigned i=0;i<count;++i){unsigned y=(settings?84:95)+i*(settings?17:36);if(i==m.row())rect(p,24,y-1,448,settings?17:30,accent);text(p,32,y,rows[i],3,white);
   if(settings&&(i==2||i==3||i==4||i==8)){bool on=i==2?s.widescreen_3d:i==3?s.wide_background_2d:i==4?s.stretch_to_fill:s.muted!=0;toggle_switch(p,400,y-2,on);}
   if(settings&&i>=5&&i<=7)level_bar(p,368,y+4,i==5?s.volume:i==6?s.music:s.effects);}
+ if(m.page()==Page::wheel){toggle_switch(p,400,94,s.wheel!=0);toggle_switch(p,400,94+3*36,s.wheel_invert!=0);level_bar(p,368,95+2*36+4,s.wheel_force);}
  if(load_warning)text(p,32,336,"SETTINGS INVALID - USING DEFAULTS",2,0xffffc060);
  text(p,32,352,m.page()==Page::credits?"X / O BACK":"DPAD MOVE / X SELECT / O BACK",2,dim);
 }

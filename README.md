@@ -26,6 +26,7 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 - All three courses: Beginner, Advanced and Expert.
 - Native stereo audio, including the FM and PCM sound.
 - DualSense analogue steering, acceleration and braking, with adjustable steering sensitivity and steering dead zone.
+- **Logitech G29 steering wheel** with pedals, paddles and force feedback (see below).
 - In-game pause and settings menu, with Main, Music and Sound FX volume.
 - Settings and arcade EEPROM data are saved between sessions.
 - Free Play.
@@ -37,6 +38,20 @@ This project is not affiliated with or endorsed by SEGA. You must own the arcade
 | Widescreen (3D) | On |
 | Wide background (2D) | On |
 | Stretch to fill screen | Off |
+
+### Steering wheel
+
+Set the switch on a **Logitech G29** to **PS4**, plug it into the PS5 and let it finish its calibration spin. The game finds it by itself, and the DualSense keeps working beside it.
+
+| On the wheel | In the game |
+| --- | --- |
+| Wheel, gas and brake | Steering, gas and brake |
+| Right and left paddle | Gear up and down |
+| Cross, Circle, Square, Triangle | The four view buttons |
+| Options | START |
+| L3 or R3 | Pause menu |
+
+**Steering Wheel** in the pause menu sets the rotation (270 degrees lock to lock by default) and the force feedback, and shows whether the wheel was found. Force feedback hasn't been confirmed on a console yet. If the wheel pulls the wrong way, turn on **Reverse force**. Don't run the WheelPad payload at the same time: it takes the wheel over and shows it as a DualSense.
 
 ## What you need
 

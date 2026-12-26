@@ -1,5 +1,20 @@
 # Changelog
 
+## 1.2 beta 1 (test build, not for public release)
+
+### Added
+
+- **Logitech G29 steering wheel** (its switch on PS4). It is found by itself, before or during the game, and steers as well as the DualSense: 270 degrees lock to lock at full resolution, without the stick's dead zone and sensitivity. The pedals are analogue, the paddles shift, Cross, Circle, Square and Triangle are the four view buttons, Options is START, and L3 or R3 opens the pause menu. Pushing the DualSense's stick more than half way takes the steering over; turning the wheel takes it back.
+- **Force feedback** on the wheel, from the commands the game sends its cabinet's drive board: centring, the pull of a crash or a wall, and the shake of rough ground. It is sent to the wheel over USB, which has **not been confirmed to work from an app on a PS5 yet**. The wheel's RPM lights come on for a second when it does.
+- **Steering Wheel** page in the pause menu: use the wheel or not, rotation (180 to 900 degrees), force feedback strength (0 to 100%, 70% by default), reverse force, and whether the wheel was found and takes force feedback.
+- `daytona-wheel-last.txt` in the game's folder logs what the console said about the wheel, for bug reports.
+
+### Changed
+
+- Settings move to format v7 (22 bytes). Older settings files load with the wheel's defaults.
+- The game's pins move to `9cad3f3a0a6dcd9c6daa1fa5b0b509cc512881960ff9df03ec65524364b6216d` (signed), `76deec03cb1770fc4a577c4a259a319658e8015513ed9430e8c30b092c639ead` (converted) and `5054b3f00cd71ca8f0541e4c2c77a480dd00997fd5e92b4ea78bd38a7347270a` (version table zeroed), with the frontend `main.o` `64d97a6dd6aa4e7ec3ac73fb83ebecf3812fdf86b71745b17752fcfd677b8b4f`.
+- `builder/repin-builder.py` makes an installer for a frontend-only change without rebuilding LLVM.
+
 ## 1.1.0
 
 ### Added
